@@ -31,7 +31,7 @@ const searchOpenLibraryBooks = async (query, searchBy = "title") => {
     searchUrl.searchParams.set("limit", String(SEARCH_RESULT_LIMIT));
     searchUrl.searchParams.set(
         "fields",
-        "key,title,author_name,first_publish_year,cover_i,edition_count"
+        "key,title,subtitle,author_name,first_publish_year,cover_i,edition_count"
     );
 
     const data = await openLibraryRequest(searchUrl);
@@ -40,6 +40,7 @@ const searchOpenLibraryBooks = async (query, searchBy = "title") => {
     return documents.map((book) => ({
         key: book.key,
         title: book.title,
+        subtitle: typeof book.subtitle === "string" ? book.subtitle : "",
         author_name: Array.isArray(book.author_name) ? book.author_name : [],
         first_publish_year: book.first_publish_year,
         cover_i: book.cover_i,

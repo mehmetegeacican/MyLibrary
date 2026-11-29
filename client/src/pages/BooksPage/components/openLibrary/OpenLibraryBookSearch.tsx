@@ -25,7 +25,7 @@ import {
     Typography
 } from "@mui/material";
 import axios from "axios";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useState } from "react";
 import {
     getOpenLibraryWork,
     OpenLibrarySearchResult,
@@ -80,12 +80,6 @@ export default function OpenLibraryBookSearch() {
     const [liked, setLiked] = useState<number>(0);
     const [influence, setInfluence] = useState<number>(0);
     const [selectedCategories, setSelectedCategories] = useState<ICategory[]>([]);
-
-    const categoryOptions = useMemo(() => {
-        const existingCategoryNames = categories.map((category) => category.name);
-        const suggestedSubjects = selectedWork?.subjects ?? [];
-        return Array.from(new Set([...existingCategoryNames, ...suggestedSubjects]));
-    }, [categories, selectedWork]);
 
     const handleSearch = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();

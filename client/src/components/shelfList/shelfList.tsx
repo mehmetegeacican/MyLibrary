@@ -133,6 +133,15 @@ export default function Shelflist() {
         });
     }, [books, filterChips, bookTrigger]); // Include books and filterChips in dependencies
 
+
+    const getImagePath = (imagePath:string | undefined) => {
+        if(imagePath?.startsWith('http')) {
+            return imagePath;
+        } else {
+            return `http://localhost:4008/images/books/${imagePath}`;
+        }
+    }
+
     return (
         <Container>
             <Stack gap={5}>
@@ -173,7 +182,7 @@ export default function Shelflist() {
                                     return (
                                         <Grid item xs={6} md={3} lg={2} key={book.id}>
                                             <Image
-                                                src={`http://localhost:4008/images/books/${book.imagePath}`}
+                                                src={getImagePath(book.imagePath)}
                                                 width={150}
                                                 height={238}
                                             />

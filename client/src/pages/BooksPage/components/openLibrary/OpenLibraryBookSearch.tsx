@@ -1,12 +1,14 @@
-import { Search } from "@mui/icons-material";
+import { Favorite, FavoriteBorder, Search } from "@mui/icons-material";
 import {
     Alert,
+    Autocomplete,
     Box,
     Button,
     Card,
     CardActionArea,
     CardContent,
     CardMedia,
+    Chip,
     CircularProgress,
     Dialog,
     DialogActions,
@@ -16,13 +18,14 @@ import {
     FormControl,
     InputLabel,
     MenuItem,
+    Rating,
     Select,
     Stack,
     TextField,
     Typography
 } from "@mui/material";
 import axios from "axios";
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import {
     getOpenLibraryWork,
     OpenLibrarySearchResult,
@@ -33,6 +36,18 @@ import {
 import { useAuthContext, useLibraryDataContext } from "../../../../hooks/contextHooks";
 import { useLibraryTheme } from "../../../../hooks/theme/useLibraryTheme";
 
+const languageOptions = [
+    { code: "TR", label: "Turkish" },
+    { code: "GB", label: "English" }
+];
+
+const getLibraryLanguageCode = (openLibraryLanguage?: string) => {
+    const code = openLibraryLanguage?.toLowerCase().split("/").pop();
+    if (code === "tur" || code === "tr") return "TR";
+    if (code === "eng" || code === "en" || code === "gb") return "GB";
+    return "GB";
+};
+
 const getCoverUrl = (book: OpenLibrarySearchResult) => {
     if (book.coverUrl) return book.coverUrl;
     return book.cover_i ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg` : undefined;
@@ -40,8 +55,8 @@ const getCoverUrl = (book: OpenLibrarySearchResult) => {
 
 /** Search Open Library, review a selected work, and add it to MyBooks after confirmation. */
 export default function OpenLibraryBookSearch() {
-    const { user } = useAuthContext();
-    const { dispatch, bookTrigger } = useLibraryDataContext();
+    const { user, plan } = useAuthContext();
+    const { dispatch, bookTrigger, categories } = useLibraryDataContext();
     const { libTheme } = useLibraryTheme();
     const [query, setQuery] = useState("");
     const [searchBy, setSearchBy] = useState<"title" | "author">("title");
@@ -55,6 +70,17 @@ export default function OpenLibraryBookSearch() {
     const [error, setError] = useState<string | null>(null);
     const [dialogError, setDialogError] = useState<string | null>(null);
     const [hasSearched, setHasSearched] = useState(false);
+    const [selectedLanguage, setSelectedLanguage] = useState("GB");
+    const [selectedStatus, setSelectedStatus] = useState("Reading");
+    const [liked, setLiked] = useState<number>(0);
+    const [influence, setInfluence] = useState<number>(0);
+    const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+
+    const categoryOptions = useMemo(() => {
+        const existingCategoryNames = categories.map((category) => category.name);
+        const suggestedSubjects = selectedWork?.subjects ?? [];
+        return Array.from(new Set([...existingCategoryNames, ...suggestedSubjects]));
+    }, [categories, selectedWork]);
 
     const handleSearch = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -78,6 +104,11 @@ export default function OpenLibraryBookSearch() {
     const handleSelectBook = async (book: OpenLibrarySearchResult) => {
         setSelectedBook(book);
         setSelectedWork(null);
+        setSelectedLanguage("GB");
+        setSelectedStatus("Reading");
+        setLiked(0);
+        setInfluence(0);
+        setSelectedCategories([]);
         setDialogError(null);
         setDialogOpen(true);
         setWorkLoading(true);
@@ -91,6 +122,7 @@ export default function OpenLibraryBookSearch() {
         try {
             const work = await getOpenLibraryWork(book.key, user.token);
             setSelectedWork(work);
+            setSelectedLanguage(getLibraryLanguageCode(work.language));
         } catch {
             setDialogError("Could not load this book's details. You can cancel and select another result.");
         } finally {
@@ -116,13 +148,13 @@ export default function OpenLibraryBookSearch() {
             bookName: selectedWork.title || selectedBook.title,
             desc: description,
             bookAuthors: selectedBook.author_name ?? [],
-            bookCategories: selectedWork.subjects ?? [],
-            bookStatus: "Will Read",
+            bookCategories: selectedCategories,
+            bookStatus: selectedStatus,
             userId: user.id,
             imagePath: selectedWork.coverUrl || getCoverUrl(selectedBook) || "",
-            language: "",
-            liked: null,
-            influence: null
+            language: selectedLanguage,
+            liked: liked || null,
+            influence: plan === "pro" && influence ? influence : null
         };
 
         try {
@@ -231,11 +263,11 @@ export default function OpenLibraryBookSearch() {
                 <Alert severity="info" sx={{ mt: 2 }}>No books found. Try another title or author.</Alert>
             )}
 
-            <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
+            <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="md" fullWidth>
                 <DialogTitle>Add book to your library?</DialogTitle>
                 <DialogContent>
                     <DialogContentText sx={{ mb: 2 }}>
-                        Do you want to add this book to your system?
+                        Review the book details and choose your library settings.
                     </DialogContentText>
                     {selectedBook && (
                         <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
@@ -267,10 +299,71 @@ export default function OpenLibraryBookSearch() {
                         </Stack>
                     )}
                     {!workLoading && selectedWork && (
-                        <Typography variant="body2" sx={{ whiteSpace: "pre-line", maxHeight: 180, overflowY: "auto" }}>
+                        <Typography variant="body2" sx={{ whiteSpace: "pre-line", maxHeight: 180, overflowY: "auto", mb: 2 }}>
                             {selectedWork.description || "No description available."}
                         </Typography>
                     )}
+
+                    <Stack spacing={2} sx={{ mt: 2 }}>
+                        <Autocomplete
+                            multiple
+                            freeSolo
+                            options={categoryOptions}
+                            value={selectedCategories}
+                            onChange={(_, values) => setSelectedCategories(values)}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Select Categories" placeholder="Choose suggested subjects or enter a category" />
+                            )}
+                        />
+
+                        <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }}>
+                            <FormControl fullWidth>
+                                <InputLabel id="open-library-language-label">Language</InputLabel>
+                                <Select
+                                    labelId="open-library-language-label"
+                                    value={selectedLanguage}
+                                    label="Language"
+                                    onChange={(event) => setSelectedLanguage(event.target.value)}
+                                >
+                                    {languageOptions.map((language) => (
+                                        <MenuItem key={language.code} value={language.code}>{language.label}</MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+
+                            <Stack sx={{ minWidth: 130 }}>
+                                <Typography component="legend">Liked</Typography>
+                                <Rating
+                                    name="open-library-liked-rating"
+                                    value={liked}
+                                    icon={<Favorite fontSize="inherit" />}
+                                    emptyIcon={<FavoriteBorder fontSize="inherit" />}
+                                    sx={{ color: "error.main" }}
+                                    onChange={(_, value) => setLiked(value ?? 0)}
+                                />
+                            </Stack>
+
+                            {plan === "pro" && (
+                                <Stack sx={{ minWidth: 150 }}>
+                                    <Typography component="legend">Influence</Typography>
+                                    <Rating
+                                        name="open-library-influence-rating"
+                                        value={influence}
+                                        onChange={(_, value) => setInfluence(value ?? 0)}
+                                    />
+                                </Stack>
+                            )}
+                        </Stack>
+
+                        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" aria-label="Book reading status">
+                            <Chip clickable onClick={() => setSelectedStatus("Read")} label="Read" color="error" variant={selectedStatus === "Read" ? "filled" : "outlined"} />
+                            <Chip clickable onClick={() => setSelectedStatus("Reading")} label="Reading" color="warning" variant={selectedStatus === "Reading" ? "filled" : "outlined"} />
+                            <Chip clickable onClick={() => setSelectedStatus("Will Read")} label="Will Read" color="success" variant={selectedStatus === "Will Read" ? "filled" : "outlined"} />
+                            <Chip clickable onClick={() => setSelectedStatus("Will Continue")} label="Will Continue" color="secondary" variant={selectedStatus === "Will Continue" ? "filled" : "outlined"} />
+                            <Chip clickable onClick={() => setSelectedStatus("Not Planned")} label="Not Planned" color="default" variant={selectedStatus === "Not Planned" ? "filled" : "outlined"} />
+                        </Stack>
+                    </Stack>
+
                     {dialogError && <Alert severity="error" sx={{ mt: 2 }}>{dialogError}</Alert>}
                 </DialogContent>
                 <DialogActions>

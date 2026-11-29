@@ -8,6 +8,11 @@ import {
     CardContent,
     CardMedia,
     CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    DialogTitle,
     FormControl,
     InputLabel,
     MenuItem,
@@ -16,9 +21,16 @@ import {
     TextField,
     Typography
 } from "@mui/material";
+import axios from "axios";
 import { FormEvent, useState } from "react";
-import { searchOpenLibraryBooks, OpenLibrarySearchResult } from "../../../../apis/bookApi";
-import { useAuthContext } from "../../../../hooks/contextHooks";
+import {
+    getOpenLibraryWork,
+    OpenLibrarySearchResult,
+    OpenLibraryWork,
+    postNewBook,
+    searchOpenLibraryBooks
+} from "../../../../apis/bookApi";
+import { useAuthContext, useLibraryDataContext } from "../../../../hooks/contextHooks";
 import { useLibraryTheme } from "../../../../hooks/theme/useLibraryTheme";
 
 const getCoverUrl = (book: OpenLibrarySearchResult) => {
@@ -26,16 +38,22 @@ const getCoverUrl = (book: OpenLibrarySearchResult) => {
     return book.cover_i ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg` : undefined;
 };
 
-/** Search Open Library and let the user select a result. */
+/** Search Open Library, review a selected work, and add it to MyBooks after confirmation. */
 export default function OpenLibraryBookSearch() {
     const { user } = useAuthContext();
+    const { dispatch, bookTrigger } = useLibraryDataContext();
     const { libTheme } = useLibraryTheme();
     const [query, setQuery] = useState("");
     const [searchBy, setSearchBy] = useState<"title" | "author">("title");
     const [results, setResults] = useState<OpenLibrarySearchResult[]>([]);
-    const [selectedKey, setSelectedKey] = useState<string | null>(null);
+    const [selectedBook, setSelectedBook] = useState<OpenLibrarySearchResult | null>(null);
+    const [selectedWork, setSelectedWork] = useState<OpenLibraryWork | null>(null);
+    const [dialogOpen, setDialogOpen] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [workLoading, setWorkLoading] = useState(false);
+    const [adding, setAdding] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [dialogError, setDialogError] = useState<string | null>(null);
     const [hasSearched, setHasSearched] = useState(false);
 
     const handleSearch = async (event: FormEvent<HTMLFormElement>) => {
@@ -45,7 +63,6 @@ export default function OpenLibraryBookSearch() {
 
         setLoading(true);
         setError(null);
-        setSelectedKey(null);
         setHasSearched(true);
         try {
             const books = await searchOpenLibraryBooks(searchTerm, searchBy, user.token);
@@ -58,11 +75,80 @@ export default function OpenLibraryBookSearch() {
         }
     };
 
+    const handleSelectBook = async (book: OpenLibrarySearchResult) => {
+        setSelectedBook(book);
+        setSelectedWork(null);
+        setDialogError(null);
+        setDialogOpen(true);
+        setWorkLoading(true);
+
+        if (!user) {
+            setDialogError("Please sign in to view and add books.");
+            setWorkLoading(false);
+            return;
+        }
+
+        try {
+            const work = await getOpenLibraryWork(book.key, user.token);
+            setSelectedWork(work);
+        } catch {
+            setDialogError("Could not load this book's details. You can cancel and select another result.");
+        } finally {
+            setWorkLoading(false);
+        }
+    };
+
+    const handleCloseDialog = () => {
+        if (adding) return;
+        setDialogOpen(false);
+        setSelectedBook(null);
+        setSelectedWork(null);
+        setDialogError(null);
+    };
+
+    const handleAddBook = async () => {
+        if (!user || !selectedBook || !selectedWork || adding) return;
+
+        setAdding(true);
+        setDialogError(null);
+        const description = selectedWork.description.trim() || "No description available.";
+        const requestBody = {
+            bookName: selectedWork.title || selectedBook.title,
+            desc: description,
+            bookAuthors: selectedBook.author_name ?? [],
+            bookCategories: selectedWork.subjects ?? [],
+            bookStatus: "Will Read",
+            userId: user.id,
+            imagePath: selectedWork.coverUrl || getCoverUrl(selectedBook) || "",
+            language: "",
+            liked: null,
+            influence: null
+        };
+
+        try {
+            const result = await postNewBook(requestBody, user.token);
+            if (axios.isAxiosError(result)) {
+                const apiError = result.response?.data?.error || result.response?.data?.message;
+                throw new Error(apiError || result.message || "Could not add this book.");
+            }
+            dispatch({ type: "TRIGGER_BOOKS", payload: !bookTrigger });
+            setDialogOpen(false);
+            setSelectedBook(null);
+            setSelectedWork(null);
+        } catch (addError) {
+            setDialogError(addError instanceof Error ? addError.message : "Could not add this book. Please try again.");
+        } finally {
+            setAdding(false);
+        }
+    };
+
+    const selectedCover = selectedWork?.coverUrl || (selectedBook ? getCoverUrl(selectedBook) : undefined);
+
     return (
         <Box component="section" aria-label="Search Open Library" sx={{ maxWidth: 900, mx: "auto", py: 1 }}>
             <Typography variant="h6" gutterBottom>Find a book in Open Library</Typography>
             <Typography color="text.secondary" sx={{ mb: 2 }}>
-                Search by title or author, then select a result to review it.
+                Search by title or author, then select a result to review and add it to your library.
             </Typography>
 
             <Stack component="form" direction={{ xs: "column", sm: "row" }} spacing={1.5} onSubmit={handleSearch}>
@@ -102,20 +188,13 @@ export default function OpenLibraryBookSearch() {
             {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
 
             {results.length > 0 && (
-                <Box
-                    aria-label="Open Library search results"
-                    sx={{ mt: 2, maxHeight: 440, overflowY: "auto", pr: 1 }}
-                >
+                <Box aria-label="Open Library search results" sx={{ mt: 2, maxHeight: 440, overflowY: "auto", pr: 1 }}>
                     <Stack spacing={1}>
                         {results.map((book) => {
                             const coverUrl = getCoverUrl(book);
-                            const isSelected = selectedKey === book.key;
                             return (
-                                <Card key={book.key} variant="outlined" sx={{ borderColor: isSelected ? "primary.main" : "divider" }}>
-                                    <CardActionArea
-                                        onClick={() => setSelectedKey(isSelected ? null : book.key)}
-                                        aria-pressed={isSelected}
-                                    >
+                                <Card key={book.key} variant="outlined">
+                                    <CardActionArea onClick={() => handleSelectBook(book)}>
                                         <Stack direction="row" sx={{ minHeight: 118 }}>
                                             {coverUrl ? (
                                                 <CardMedia
@@ -138,7 +217,6 @@ export default function OpenLibraryBookSearch() {
                                                     {book.first_publish_year ? `First published ${book.first_publish_year}` : "Publication year unknown"}
                                                     {book.edition_count ? ` · ${book.edition_count} editions` : ""}
                                                 </Typography>
-                                                {isSelected && <Typography variant="caption" display="block" color="primary.main" sx={{ mt: 0.5 }}>Selected</Typography>}
                                             </CardContent>
                                         </Stack>
                                     </CardActionArea>
@@ -152,11 +230,62 @@ export default function OpenLibraryBookSearch() {
             {!loading && hasSearched && !error && results.length === 0 && (
                 <Alert severity="info" sx={{ mt: 2 }}>No books found. Try another title or author.</Alert>
             )}
-            {selectedKey && (
-                <Alert severity="success" sx={{ mt: 2 }}>
-                    Book selected. Review and add confirmation will be connected in the next step.
-                </Alert>
-            )}
+
+            <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
+                <DialogTitle>Add book to your library?</DialogTitle>
+                <DialogContent>
+                    <DialogContentText sx={{ mb: 2 }}>
+                        Do you want to add this book to your system?
+                    </DialogContentText>
+                    {selectedBook && (
+                        <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
+                            {selectedCover ? (
+                                <Box
+                                    component="img"
+                                    src={selectedCover}
+                                    alt={`Cover of ${selectedWork?.title || selectedBook.title}`}
+                                    sx={{ width: 110, maxHeight: 160, objectFit: "contain", flexShrink: 0 }}
+                                />
+                            ) : null}
+                            <Box>
+                                <Typography variant="h6">{selectedWork?.title || selectedBook.title}</Typography>
+                                <Typography color="text.secondary">
+                                    {selectedBook.author_name?.join(", ") || "Author unknown"}
+                                </Typography>
+                                {selectedBook.first_publish_year && (
+                                    <Typography variant="body2" color="text.secondary">
+                                        First published {selectedBook.first_publish_year}
+                                    </Typography>
+                                )}
+                            </Box>
+                        </Stack>
+                    )}
+                    {workLoading && (
+                        <Stack direction="row" spacing={1} alignItems="center" sx={{ my: 2 }}>
+                            <CircularProgress size={20} />
+                            <Typography>Loading book details…</Typography>
+                        </Stack>
+                    )}
+                    {!workLoading && selectedWork && (
+                        <Typography variant="body2" sx={{ whiteSpace: "pre-line", maxHeight: 180, overflowY: "auto" }}>
+                            {selectedWork.description || "No description available."}
+                        </Typography>
+                    )}
+                    {dialogError && <Alert severity="error" sx={{ mt: 2 }}>{dialogError}</Alert>}
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleCloseDialog} disabled={adding}>Cancel</Button>
+                    <Button
+                        onClick={handleAddBook}
+                        variant="contained"
+                        color={libTheme}
+                        disabled={workLoading || !selectedWork || adding}
+                        startIcon={adding ? <CircularProgress size={18} color="inherit" /> : undefined}
+                    >
+                        {adding ? "Adding…" : "Yes, add book"}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 }

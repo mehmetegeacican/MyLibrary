@@ -16,9 +16,10 @@ import {
     TextField,
     Typography
 } from "@mui/material";
-import React, { FormEvent, useState } from "react";
+import { FormEvent, useState } from "react";
 import { searchOpenLibraryBooks, OpenLibrarySearchResult } from "../../../../apis/bookApi";
 import { useAuthContext } from "../../../../hooks/contextHooks";
+import { useLibraryTheme } from "../../../../hooks/theme/useLibraryTheme";
 
 const getCoverUrl = (book: OpenLibrarySearchResult) => {
     if (book.coverUrl) return book.coverUrl;
@@ -28,6 +29,7 @@ const getCoverUrl = (book: OpenLibrarySearchResult) => {
 /** Search Open Library and let the user select a result. */
 export default function OpenLibraryBookSearch() {
     const { user } = useAuthContext();
+    const { libTheme } = useLibraryTheme();
     const [query, setQuery] = useState("");
     const [searchBy, setSearchBy] = useState<"title" | "author">("title");
     const [results, setResults] = useState<OpenLibrarySearchResult[]>([]);
@@ -90,6 +92,7 @@ export default function OpenLibraryBookSearch() {
                     startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <Search />}
                     disabled={!query.trim() || loading || !user}
                     sx={{ minWidth: { xs: "100%", sm: 130 } }}
+                    color={libTheme}
                 >
                     Search
                 </Button>

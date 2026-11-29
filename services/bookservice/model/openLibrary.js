@@ -1,7 +1,7 @@
 const axios = require("axios");
 
 const OPEN_LIBRARY_BASE_URL = "https://openlibrary.org";
-const SEARCH_RESULT_LIMIT = 20;
+const SEARCH_RESULT_LIMIT = 50;
 const REQUEST_TIMEOUT_MS = 8000;
 
 const openLibraryRequest = async (url) => {

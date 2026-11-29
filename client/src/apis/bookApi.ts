@@ -22,17 +22,46 @@ export const fetchAllBooks = async (userId: number, token: string) => {
         return [];
     }
 }
+
+export interface OpenLibrarySearchResult {
+    key: string;
+    title: string;
+    author_name?: string[];
+    first_publish_year?: number;
+    cover_i?: number;
+    coverUrl?: string;
+    edition_count?: number;
+}
+
+/**
+ * Search Open Library through the authenticated book-service API.
+ * The service proxies the request so the client does not call Open Library directly.
+ */
+export const searchOpenLibraryBooks = async (
+    query: string,
+    searchBy: "title" | "author",
+    token: string
+): Promise<OpenLibrarySearchResult[]> => {
+    const response = await axios.get(`${ADDRESS}/api/v1/books/open-library/search`, {
+        params: { query, searchBy },
+        headers: { Authorization: `Bearer ${token}` }
+    });
+
+    const data = response.data;
+    return Array.isArray(data) ? data : (data.results ?? data.docs ?? []);
+};
+
 /**
  * Posts a New Book
- * @param requestBody 
- * @returns 
+ * @param requestBody
+ * @returns
  */
 export const postNewBook = async (requestBody: object, token: string) => {
     try {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.post(ADDRESS + '/api/v1/books', requestBody,config);
+        const res = await axios.post(ADDRESS + '/api/v1/books', requestBody, config);
         return res.data;
     }
     catch (e) {
@@ -42,34 +71,35 @@ export const postNewBook = async (requestBody: object, token: string) => {
 }
 
 /**
- * The API Function to delete books 
- * @param id the id
- * @returns 
+ * The API Function to delete books
+ * @param id the Id
+ * @returns
  */
-export const deleteABook = async (id: string,token:string) => {
+export const deleteABook = async (id: string, token: string) => {
     try {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.delete(ADDRESS + `/api/v1/books/${id}`,config);
+        const res = await axios.delete(ADDRESS + `/api/v1/books/${id}`, config);
         return res.data;
     }
     catch (e) {
         return e;
     }
 }
+
 /**
  * The API Function to update books
  * @param id The Id parameter
  * @param requestBody the request body
- * @returns the message or the errorv message
+ * @returns the message or the error message
  */
-export const updateABook = async (id: string, requestBody: object,token:string) => {
+export const updateABook = async (id: string, requestBody: object, token: string) => {
     try {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.put(ADDRESS + `/api/v1/books/${id}`, requestBody,config);
+        const res = await axios.put(ADDRESS + `/api/v1/books/${id}`, requestBody, config);
         return res.data;
     }
     catch (e) {

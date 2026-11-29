@@ -7,9 +7,9 @@ import {
     Card,
     CardActionArea,
     CardContent,
-    CardMedia,
     Chip,
     CircularProgress,
+    Container,
     Dialog,
     DialogActions,
     DialogContent,
@@ -37,6 +37,9 @@ import { useAuthContext, useLibraryDataContext } from "../../../../hooks/context
 import { useLibraryTheme } from "../../../../hooks/theme/useLibraryTheme";
 import { langInterface } from "../../../../interfaces/FormInterfaces";
 import Flag from "react-world-flags";
+import MultipleSelectionAutocomplete from "../../../../components/forms/MultipleSelectionAutocomplete";
+import { ICategory } from "../../../../interfaces/DataInterfaces";
+import { Flex, Image } from "antd";
 
 const languageList: langInterface[] = [
     { code: "TR", label: "Turkish" },
@@ -76,7 +79,7 @@ export default function OpenLibraryBookSearch() {
     const [selectedStatus, setSelectedStatus] = useState("Reading");
     const [liked, setLiked] = useState<number>(0);
     const [influence, setInfluence] = useState<number>(0);
-    const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+    const [selectedCategories, setSelectedCategories] = useState<ICategory[]>([]);
 
     const categoryOptions = useMemo(() => {
         const existingCategoryNames = categories.map((category) => category.name);
@@ -231,11 +234,10 @@ export default function OpenLibraryBookSearch() {
                                     <CardActionArea onClick={() => handleSelectBook(book)}>
                                         <Stack direction="row" sx={{ minHeight: 118 }}>
                                             {coverUrl ? (
-                                                <CardMedia
-                                                    component="img"
-                                                    image={coverUrl}
+                                                <Image
+                                                    src={coverUrl}
                                                     alt={`Cover of ${book.title}`}
-                                                    sx={{ width: 78, flexShrink: 0, objectFit: "cover" }}
+                                                    style={{ width: 78, flexShrink: 0, objectFit: "cover" }}
                                                 />
                                             ) : (
                                                 <Box sx={{ width: 78, flexShrink: 0, display: "grid", placeItems: "center", bgcolor: "action.hover" }}>
@@ -271,95 +273,113 @@ export default function OpenLibraryBookSearch() {
                     <DialogContentText sx={{ mb: 2 }}>
                         Review the book details and choose your library settings.
                     </DialogContentText>
-                    {selectedBook && (
-                        <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
-                            {selectedCover ? (
-                                <Box
-                                    component="img"
-                                    src={selectedCover}
-                                    alt={`Cover of ${selectedWork?.title || selectedBook.title}`}
-                                    sx={{ width: 110, maxHeight: 200, objectFit: "contain", flexShrink: 0 }}
-                                />
-                            ) : null}
-                            <Box>
-                                <Typography variant="h6">{selectedWork?.title || selectedBook.title}</Typography>
-                                <Typography color="text.secondary">
-                                    {selectedBook.author_name?.join(", ") || "Author unknown"}
-                                </Typography>
-                                {selectedBook.first_publish_year && (
-                                    <Typography variant="body2" color="text.secondary">
-                                        First published {selectedBook.first_publish_year}
-                                    </Typography>
-                                )}
-                            </Box>
-                        </Stack>
-                    )}
-                    {workLoading && (
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{ my: 2 }}>
-                            <CircularProgress size={20} />
-                            <Typography>Loading book details…</Typography>
-                        </Stack>
-                    )}
-                    {!workLoading && selectedWork && (
-                        <Typography variant="body2" sx={{ whiteSpace: "pre-line", maxHeight: 180, overflowY: "auto", mb: 2 }}>
-                            {selectedWork.description || "No description available."}
-                        </Typography>
-                    )}
-
-                    <Stack spacing={2} sx={{ mt: 0.5 }}>
-                        <Stack direction={{ xs: "column", md: "row" }} spacing={3} alignItems={{ xs: "stretch", md: "center" }}>
-                            <FormControl fullWidth>
-                                <Autocomplete
-                                    options={languageList}
-                                    sx={{ width: '100%' }}
-                                    value={selectedLanguage}
-                                    onChange={(_, newValue: langInterface | null) => {
-                                        setSelectedLanguage(newValue);
-                                    }}
-                                    renderOption={(props, option) => (
-                                        <MenuItem {...props}>
-                                            <Box display="flex" alignItems="center">
-                                                <Flag code={option.code} style={{ width: 24, height: 18, marginRight: 8 }} />
-                                                <Typography>{option.label}</Typography>
-                                            </Box>
-                                        </MenuItem>
-                                    )}
-                                    renderInput={(params) => <TextField {...params} label="Language" />}
-                                />
-                                
-                            </FormControl>
-
-                            <Stack sx={{ minWidth: 130 }}>
-                                <Typography component="legend">Liked</Typography>
-                                <Rating
-                                    name="open-library-liked-rating"
-                                    value={liked}
-                                    icon={<Favorite fontSize="inherit" />}
-                                    emptyIcon={<FavoriteBorder fontSize="inherit" />}
-                                    sx={{ color: "error.main" }}
-                                    onChange={(_, value) => setLiked(value ?? 0)}
-                                />
-                            </Stack>
-
-                            {plan === "pro" && (
-                                <Stack sx={{ minWidth: 150 }}>
-                                    <Typography component="legend">Influence</Typography>
-                                    <Rating
-                                        name="open-library-influence-rating"
-                                        value={influence}
-                                        onChange={(_, value) => setInfluence(value ?? 0)}
+                    <Flex justify="space-evenly">
+                        {selectedBook && (
+                            <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
+                                {selectedCover ? (
+                                    <Box
+                                        component="img"
+                                        src={selectedCover}
+                                        alt={`Cover of ${selectedWork?.title || selectedBook.title}`}
+                                        sx={{ width: 110, maxHeight: 200, objectFit: "contain", flexShrink: 0 }}
                                     />
+                                ) : null}
+                                <Box>
+                                    <Typography variant="h6">{selectedWork?.title || selectedBook.title}</Typography>
+                                    <Typography color="text.secondary">
+                                        {selectedBook.author_name?.join(", ") || "Author unknown"}
+                                    </Typography>
+                                    {selectedBook.first_publish_year && (
+                                        <Typography variant="body2" color="text.secondary">
+                                            First published {selectedBook.first_publish_year}
+                                        </Typography>
+                                    )}
+                                </Box>
+                            </Stack>
+                        )}
+                        {workLoading && (
+                            <Stack direction="row" spacing={1} alignItems="center" sx={{ my: 2 }}>
+                                <CircularProgress size={20} />
+                                <Typography>Loading book details…</Typography>
+                            </Stack>
+                        )}
+                        {!workLoading && selectedWork && (
+                            <Typography variant="body2" sx={{ whiteSpace: "pre-line", maxHeight: 180, overflowY: "auto", mb: 2 }}>
+                                {selectedWork.description || "No description available."}
+                            </Typography>
+                        )}
+                    </Flex>
+                    <Flex justify="space-evenly"> 
+                        <Container>
+                            <Stack spacing={2} sx={{ mt: 0.5 }}>
+
+                                <MultipleSelectionAutocomplete
+                                    label="Select Categories"
+                                    placeholder='categories'
+                                    dataset={categories}
+                                    selected={selectedCategories}
+                                    setSelected={setSelectedCategories}
+                                />
+
+
+                                <Stack direction={{ xs: "column", md: "row" }} spacing={3} alignItems={{ xs: "stretch", md: "center" }}>
+                                    <FormControl fullWidth>
+                                        <Autocomplete
+                                            options={languageList}
+                                            sx={{ width: '100%' }}
+                                            value={selectedLanguage}
+                                            onChange={(_, newValue: langInterface | null) => {
+                                                setSelectedLanguage(newValue);
+                                            }}
+                                            renderOption={(props, option) => (
+                                                <MenuItem {...props}>
+                                                    <Box display="flex" alignItems="center">
+                                                        <Flag code={option.code} style={{ width: 24, height: 18, marginRight: 8 }} />
+                                                        <Typography>{option.label}</Typography>
+                                                    </Box>
+                                                </MenuItem>
+                                            )}
+                                            renderInput={(params) => <TextField {...params} label="Language" />}
+                                        />
+
+                                    </FormControl>
+
+                                    <Stack sx={{ minWidth: 130 }}>
+                                        <Typography component="legend">Liked</Typography>
+                                        <Rating
+                                            name="open-library-liked-rating"
+                                            value={liked}
+                                            icon={<Favorite fontSize="inherit" />}
+                                            emptyIcon={<FavoriteBorder fontSize="inherit" />}
+                                            sx={{ color: "error.main" }}
+                                            onChange={(_, value) => setLiked(value ?? 0)}
+                                        />
+                                    </Stack>
+
+                                    {plan === "pro" && (
+                                        <Stack sx={{ minWidth: 150 }}>
+                                            <Typography component="legend">Influence</Typography>
+                                            <Rating
+                                                name="open-library-influence-rating"
+                                                value={influence}
+                                                onChange={(_, value) => setInfluence(value ?? 0)}
+                                            />
+                                        </Stack>
+                                    )}
                                 </Stack>
-                            )}
-                        </Stack>
-                        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" aria-label="Book reading status">
-                            <Chip clickable onClick={() => setSelectedStatus("Read")} label="Read" color="error" variant={selectedStatus === "Read" ? "filled" : "outlined"} />
-                            <Chip clickable onClick={() => setSelectedStatus("Reading")} label="Reading" color="warning" variant={selectedStatus === "Reading" ? "filled" : "outlined"} />
-                            <Chip clickable onClick={() => setSelectedStatus("Will Read")} label="Will Read" color="success" variant={selectedStatus === "Will Read" ? "filled" : "outlined"} />
-                            <Chip clickable onClick={() => setSelectedStatus("Will Continue")} label="Will Continue" color="secondary" variant={selectedStatus === "Will Continue" ? "filled" : "outlined"} />
-                            <Chip clickable onClick={() => setSelectedStatus("Not Planned")} label="Not Planned" color="default" variant={selectedStatus === "Not Planned" ? "filled" : "outlined"} />
-                        </Stack>
-                    </Stack>
+                                <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" aria-label="Book reading status">
+                                    <Chip clickable onClick={() => setSelectedStatus("Read")} label="Read" color="error" variant={selectedStatus === "Read" ? "filled" : "outlined"} />
+                                    <Chip clickable onClick={() => setSelectedStatus("Reading")} label="Reading" color="warning" variant={selectedStatus === "Reading" ? "filled" : "outlined"} />
+                                    <Chip clickable onClick={() => setSelectedStatus("Will Read")} label="Will Read" color="success" variant={selectedStatus === "Will Read" ? "filled" : "outlined"} />
+                                    <Chip clickable onClick={() => setSelectedStatus("Will Continue")} label="Will Continue" color="secondary" variant={selectedStatus === "Will Continue" ? "filled" : "outlined"} />
+                                    <Chip clickable onClick={() => setSelectedStatus("Not Planned")} label="Not Planned" color="default" variant={selectedStatus === "Not Planned" ? "filled" : "outlined"} />
+                                </Stack>
+                            </Stack>
+                        </Container>
+                    </Flex>
+
+
+
 
                     {dialogError && <Alert severity="error" sx={{ mt: 2 }}>{dialogError}</Alert>}
                 </DialogContent>

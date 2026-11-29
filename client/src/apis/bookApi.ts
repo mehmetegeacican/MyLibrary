@@ -39,6 +39,7 @@ export interface OpenLibraryWork {
     description: string;
     subjects: string[];
     coverUrl?: string;
+    language: string;
 }
 
 /**

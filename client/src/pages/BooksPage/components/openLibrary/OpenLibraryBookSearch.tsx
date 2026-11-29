@@ -35,17 +35,19 @@ import {
 } from "../../../../apis/bookApi";
 import { useAuthContext, useLibraryDataContext } from "../../../../hooks/contextHooks";
 import { useLibraryTheme } from "../../../../hooks/theme/useLibraryTheme";
+import { langInterface } from "../../../../interfaces/FormInterfaces";
+import Flag from "react-world-flags";
 
-const languageOptions = [
+const languageList: langInterface[] = [
     { code: "TR", label: "Turkish" },
-    { code: "GB", label: "English" }
-];
+    { code: "GB", label: "English" },
+]
 
 const getLibraryLanguageCode = (openLibraryLanguage?: string) => {
     const code = openLibraryLanguage?.toLowerCase().split("/").pop();
-    if (code === "tur" || code === "tr") return "TR";
-    if (code === "eng" || code === "en" || code === "gb") return "GB";
-    return "GB";
+    if (code === "tur" || code === "tr") return languageList[0];
+    if (code === "eng" || code === "en" || code === "gb") return languageList[1];
+    return languageList[1];
 };
 
 const getCoverUrl = (book: OpenLibrarySearchResult) => {
@@ -70,7 +72,7 @@ export default function OpenLibraryBookSearch() {
     const [error, setError] = useState<string | null>(null);
     const [dialogError, setDialogError] = useState<string | null>(null);
     const [hasSearched, setHasSearched] = useState(false);
-    const [selectedLanguage, setSelectedLanguage] = useState("GB");
+    const [selectedLanguage, setSelectedLanguage] = useState<langInterface | null>(languageList[1]);
     const [selectedStatus, setSelectedStatus] = useState("Reading");
     const [liked, setLiked] = useState<number>(0);
     const [influence, setInfluence] = useState<number>(0);
@@ -104,7 +106,7 @@ export default function OpenLibraryBookSearch() {
     const handleSelectBook = async (book: OpenLibrarySearchResult) => {
         setSelectedBook(book);
         setSelectedWork(null);
-        setSelectedLanguage("GB");
+        setSelectedLanguage(languageList[1]);
         setSelectedStatus("Reading");
         setLiked(0);
         setInfluence(0);
@@ -276,7 +278,7 @@ export default function OpenLibraryBookSearch() {
                                     component="img"
                                     src={selectedCover}
                                     alt={`Cover of ${selectedWork?.title || selectedBook.title}`}
-                                    sx={{ width: 110, maxHeight: 160, objectFit: "contain", flexShrink: 0 }}
+                                    sx={{ width: 110, maxHeight: 200, objectFit: "contain", flexShrink: 0 }}
                                 />
                             ) : null}
                             <Box>
@@ -304,31 +306,27 @@ export default function OpenLibraryBookSearch() {
                         </Typography>
                     )}
 
-                    <Stack spacing={2} sx={{ mt: 2 }}>
-                        <Autocomplete
-                            multiple
-                            freeSolo
-                            options={categoryOptions}
-                            value={selectedCategories}
-                            onChange={(_, values) => setSelectedCategories(values)}
-                            renderInput={(params) => (
-                                <TextField {...params} label="Select Categories" placeholder="Choose suggested subjects or enter a category" />
-                            )}
-                        />
-
-                        <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }}>
+                    <Stack spacing={2} sx={{ mt: 0.5 }}>
+                        <Stack direction={{ xs: "column", md: "row" }} spacing={3} alignItems={{ xs: "stretch", md: "center" }}>
                             <FormControl fullWidth>
-                                <InputLabel id="open-library-language-label">Language</InputLabel>
-                                <Select
-                                    labelId="open-library-language-label"
+                                <Autocomplete
+                                    options={languageList}
+                                    sx={{ width: '100%' }}
                                     value={selectedLanguage}
-                                    label="Language"
-                                    onChange={(event) => setSelectedLanguage(event.target.value)}
-                                >
-                                    {languageOptions.map((language) => (
-                                        <MenuItem key={language.code} value={language.code}>{language.label}</MenuItem>
-                                    ))}
-                                </Select>
+                                    onChange={(_, newValue: langInterface | null) => {
+                                        setSelectedLanguage(newValue);
+                                    }}
+                                    renderOption={(props, option) => (
+                                        <MenuItem {...props}>
+                                            <Box display="flex" alignItems="center">
+                                                <Flag code={option.code} style={{ width: 24, height: 18, marginRight: 8 }} />
+                                                <Typography>{option.label}</Typography>
+                                            </Box>
+                                        </MenuItem>
+                                    )}
+                                    renderInput={(params) => <TextField {...params} label="Language" />}
+                                />
+                                
                             </FormControl>
 
                             <Stack sx={{ minWidth: 130 }}>
@@ -354,7 +352,6 @@ export default function OpenLibraryBookSearch() {
                                 </Stack>
                             )}
                         </Stack>
-
                         <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" aria-label="Book reading status">
                             <Chip clickable onClick={() => setSelectedStatus("Read")} label="Read" color="error" variant={selectedStatus === "Read" ? "filled" : "outlined"} />
                             <Chip clickable onClick={() => setSelectedStatus("Reading")} label="Reading" color="warning" variant={selectedStatus === "Reading" ? "filled" : "outlined"} />

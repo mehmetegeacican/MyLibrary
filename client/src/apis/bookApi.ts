@@ -33,9 +33,16 @@ export interface OpenLibrarySearchResult {
     edition_count?: number;
 }
 
+export interface OpenLibraryWork {
+    key: string;
+    title: string;
+    description: string;
+    subjects: string[];
+    coverUrl?: string;
+}
+
 /**
  * Search Open Library through the authenticated book-service API.
- * The service proxies the request so the client does not call Open Library directly.
  */
 export const searchOpenLibraryBooks = async (
     query: string,
@@ -49,6 +56,15 @@ export const searchOpenLibraryBooks = async (
 
     const data = response.data;
     return Array.isArray(data) ? data : (data.results ?? data.docs ?? []);
+};
+
+/** Fetch full work metadata for the selected Open Library search result. */
+export const getOpenLibraryWork = async (key: string, token: string): Promise<OpenLibraryWork> => {
+    const response = await axios.get(`${ADDRESS}/api/v1/books/open-library/work`, {
+        params: { key },
+        headers: { Authorization: `Bearer ${token}` }
+    });
+    return response.data;
 };
 
 /**

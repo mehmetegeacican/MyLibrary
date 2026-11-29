@@ -1,34 +1,24 @@
+const axios = require("axios");
+
 const OPEN_LIBRARY_BASE_URL = "https://openlibrary.org";
 const SEARCH_RESULT_LIMIT = 20;
 const REQUEST_TIMEOUT_MS = 8000;
 
 const openLibraryRequest = async (url) => {
-    let response;
     try {
-        response = await fetch(url, {
-            headers: { Accept: "application/json" },
-            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+        const response = await axios.get(url.toString(), {
+            timeout: REQUEST_TIMEOUT_MS,
+            headers: { Accept: "application/json" }
         });
+        return response.data;
     } catch (error) {
-        const requestError = new Error("Open Library is currently unavailable");
-        requestError.statusCode = 502;
+        const statusCode = error.response?.status === 404 ? 404 : 502;
+        const message = statusCode === 404
+            ? "The requested Open Library record was not found"
+            : "Open Library is currently unavailable";
+        const requestError = new Error(message);
+        requestError.statusCode = statusCode;
         throw requestError;
-    }
-
-    if (!response.ok) {
-        const requestError = new Error(
-            response.status === 404 ? "The requested Open Library record was not found" : "Open Library request failed"
-        );
-        requestError.statusCode = response.status === 404 ? 404 : 502;
-        throw requestError;
-    }
-
-    try {
-        return await response.json();
-    } catch (error) {
-        const parseError = new Error("Open Library returned an invalid response");
-        parseError.statusCode = 502;
-        throw parseError;
     }
 };
 

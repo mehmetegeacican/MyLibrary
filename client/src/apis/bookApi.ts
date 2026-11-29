@@ -26,6 +26,7 @@ export const fetchAllBooks = async (userId: number, token: string) => {
 export interface OpenLibrarySearchResult {
     key: string;
     title: string;
+    subtitle?: string;
     author_name?: string[];
     first_publish_year?: number;
     cover_i?: number;

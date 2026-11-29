@@ -51,8 +51,26 @@ const searchOpenLibraryBooks = async (query, searchBy = "title") => {
 };
 
 /**
- * Retrieve one Open Library work record by its canonical work key.
- * Restrict the key format and construct the URL here to prevent arbitrary outbound requests.
+ * Get the first available edition language code for a work. Open Library stores
+ * edition languages as references such as /languages/eng, not on the work record.
+ */
+const getWorkLanguage = async (workKey) => {
+    const editionsUrl = new URL(`${OPEN_LIBRARY_BASE_URL}${workKey}/editions.json`);
+    editionsUrl.searchParams.set("limit", "10");
+    const editions = await openLibraryRequest(editionsUrl);
+    const editionDocs = Array.isArray(editions.entries) ? editions.entries : [];
+
+    for (const edition of editionDocs) {
+        const languageKey = edition.languages?.find((language) => typeof language?.key === "string")?.key;
+        const languageCode = languageKey?.split("/").pop();
+        if (languageCode) return languageCode.toLowerCase();
+    }
+    return "";
+};
+
+/**
+ * Retrieve one Open Library work record by its canonical work key, plus a language
+ * code from its editions where available (e.g. "eng" or "tur").
  */
 const getOpenLibraryWork = async (workKey) => {
     if (typeof workKey !== "string" || !/^\/works\/OL\d+W$/.test(workKey)) {
@@ -68,13 +86,23 @@ const getOpenLibraryWork = async (workKey) => {
     const coverId = Array.isArray(work.covers)
         ? work.covers.find((id) => Number.isInteger(id) && id > 0)
         : undefined;
+    let language = "";
+    try {
+        language = await getWorkLanguage(workKey);
+    } catch (error) {
+        // A missing/unavailable editions endpoint should not prevent work details from loading.
+        if (error.statusCode !== 404) {
+            console.warn("Could not retrieve Open Library edition language:", error.message);
+        }
+    }
 
     return {
         key: work.key,
         title: work.title,
         description: typeof description === "string" ? description : "",
         subjects: Array.isArray(work.subjects) ? work.subjects.slice(0, 20) : [],
-        coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : undefined
+        coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : undefined,
+        language
     };
 };
 

@@ -153,11 +153,11 @@ export default function OpenLibraryBookSearch() {
             bookName: selectedWork.title || selectedBook.title,
             desc: description,
             bookAuthors: selectedBook.author_name ?? [],
-            bookCategories: selectedCategories,
+            bookCategories: selectedCategories.map((category) => category.name),
             bookStatus: selectedStatus,
             userId: user.id,
             imagePath: selectedWork.coverUrl || getCoverUrl(selectedBook) || "",
-            language: selectedLanguage,
+            language: selectedLanguage?.code,
             liked: liked || null,
             influence: plan === "pro" && influence ? influence : null
         };

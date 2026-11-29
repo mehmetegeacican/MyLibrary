@@ -5,13 +5,15 @@ import { CREATE_UPDATE_FORM_FORMAT } from "../../enums/enums";
 import { BookForm } from "../../pages/BooksPage/components";
 import { AuthorForm } from "../../pages/AuthorsPage/components";
 import { CategoryForm } from "../../pages/CategoriesPage/components";
+import { OpenLibraryBookSearch } from "../../pages/BooksPage/components";
 
 /**
  * Accordion Datas for Book Page
  */
 export const BookAccordionDatas: AccordionData[] = [
     { title: "View Books", info: "View the Books in Table Format", data: (<DataTable headers={BookTableHeader} tableDatas={[]} />) },
-    { title: "Add Book", info: "Add a new Book", data: (<BookForm format={CREATE_UPDATE_FORM_FORMAT.CREATE} />) }
+    { title: "Add Book", info: "Add a new Book", data: (<BookForm format={CREATE_UPDATE_FORM_FORMAT.CREATE} />) },
+    { title: "Search Open Library", info: "Find a book by title or author", data: (<OpenLibraryBookSearch />) }
 ]
 
 /**

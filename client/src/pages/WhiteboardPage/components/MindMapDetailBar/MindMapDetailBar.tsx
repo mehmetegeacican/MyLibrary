@@ -34,7 +34,7 @@ export default function MindMapDetailBar({
         <Paper className='sidebar' sx={{
             display: 'flex',
             flexDirection: 'column',
-            width: collapsed ? 38 : 550,
+            width: collapsed ? 80 : 480,
             transition: 'width 0.3s ease',
             overflow: 'visible',
         }}>

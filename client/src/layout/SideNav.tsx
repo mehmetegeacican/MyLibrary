@@ -66,7 +66,7 @@ export default function SideNav({ open, toggleDrawer }: DrawerProps) {
                 </IconButton>
             </Toolbar>
             <Divider />
-            <List component="nav" sx={{ width: '100%', overflowY: 'auto' }}>
+            <List component="nav">
                 {user && mainListItems}
                 {!user && mainListItemsSignedOut}
                 <Divider sx={{ my: 0.1 }} />

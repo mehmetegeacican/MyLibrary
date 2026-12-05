@@ -44,6 +44,7 @@ export default function SideNav({ open, toggleDrawer }: DrawerProps) {
     return (
         <Drawer
             variant={isMobile ? 'temporary' : 'permanent'}
+            anchor={isMobile ? 'bottom' : 'left'}
             open={open}
             onClose={() => toggleDrawer()}
             ModalProps={{ keepMounted: true }}
@@ -51,9 +52,11 @@ export default function SideNav({ open, toggleDrawer }: DrawerProps) {
                 height: '100vh',
                 '& .MuiDrawer-paper': {
                     position: isMobile ? 'fixed' : 'relative',
-                    width: isMobile ? drawerWidth : undefined,
-                    height: '100dvh',
+                    width: isMobile ? '100%' : undefined,
+                    height: isMobile ? 'auto' : '100dvh',
+                    maxHeight: isMobile ? '75dvh' : undefined,
                     overflowY: 'auto',
+                    borderRadius: isMobile ? '16px 16px 0 0' : undefined,
                 },
             }}
         >
@@ -63,7 +66,7 @@ export default function SideNav({ open, toggleDrawer }: DrawerProps) {
                 </IconButton>
             </Toolbar>
             <Divider />
-            <List component="nav" sx={{ width: '100%' }}>
+            <List component="nav" sx={{ width: '100%', overflowY: 'auto' }}>
                 {user && mainListItems}
                 {!user && mainListItemsSignedOut}
                 <Divider sx={{ my: 0.1 }} />

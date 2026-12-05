@@ -26,7 +26,12 @@ export default function StringValueField({ label, data, setter, password }: Text
             fullWidth
             type={password ? 'password' : 'text'}
             onChange={handleInput}
-            sx={{ minWidth: 0, width: '100%' }}
+            InputLabelProps={{ shrink: true }}
+            sx={{
+                minWidth: 0,
+                width: '100%',
+                '& .MuiInputLabel-root': { maxWidth: 'calc(100% - 28px)' },
+            }}
         />
     )
 }

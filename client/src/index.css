@@ -1,4 +1,4 @@
-:root {
+ :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
@@ -46,17 +46,18 @@ button {
 }
 
 @media (max-width: 600px) {
-  /* Keep side-by-side form fields usable without changing desktop layouts. */
-  .MuiContainer-root > .MuiStack-root > .MuiStack-root {
+  /* On small screens, stack form controls with enough room for floating labels. */
+  .MuiDialogContent-root .MuiStack-root:has(> .MuiTextField-root),
+  .MuiAccordionDetails-root .MuiStack-root:has(> .MuiTextField-root) {
     flex-direction: column !important;
     align-items: stretch !important;
   }
 
-  .MuiContainer-root > .MuiStack-root > .MuiStack-root > .MuiFormControl-root,
-  .MuiContainer-root > .MuiStack-root > .MuiStack-root > .MuiTextField-root,
-  .MuiContainer-root > .MuiStack-root > .MuiStack-root > .MuiAutocomplete-root {
+  .MuiDialogContent-root .MuiStack-root > .MuiTextField-root,
+  .MuiAccordionDetails-root .MuiStack-root > .MuiTextField-root {
     width: 100%;
     min-width: 0;
+    margin-bottom: 8px;
   }
 
   .MuiDialog-paper {

@@ -1,100 +1,117 @@
-/* -----------------------
-   Base node styles
------------------------- */
+/* Base React Flow node styles */
 .react-flow__node {
     border-radius: 0.9em;
     font-weight: 500;
     font-size: 0.9rem;
-    box-shadow: var(--xy-node-boxshadow-default, 0px 3px 6px rgba(0, 0, 0, 0.1));
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+    box-shadow: var(--xy-node-boxshadow-default, 0 3px 6px rgba(0, 0, 0, 0.1));
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
 }
 
-/* -----------------------
-   Input nodes
------------------------- */
+/* Light mode node colors */
 .react-flow__node-input {
-    background-color: var(--color-background-input, #f0f8ff); /* light blue */
+    background-color: var(--color-background-input, #f0f8ff);
     border: 2px dashed var(--color-border-input, #1e90ff);
-    color:#1e90ff
+    color: #1e90ff;
 }
-
-/* Hover state */
 .react-flow__node-input.selectable:hover {
     background-color: #e0f0ff;
     border-color: #3399ff;
     box-shadow: 0 4px 8px rgba(126, 20, 240, 0.2);
     color: #104e8b;
 }
-
-/* Selected / focused state */
 .react-flow__node-input.selectable.selected,
 .react-flow__node-input.selectable:focus,
 .react-flow__node-input.selectable:focus-visible {
-    border-color: #104e8b !important; /* darker blue */
-    box-shadow: none !important; /* remove default box shadow */
+    border-color: #104e8b !important;
+    box-shadow: none !important;
     color: #104e8b;
 }
 
-/* -----------------------
-   Default nodes
------------------------- */
 .react-flow__node-default {
-    background-color: var(--color-background-default, #fefefe); /* white */
-    border: 2px dashed var(--color-border-default, #ff0073); /* pink */
+    background-color: var(--color-background-default, #fefefe);
+    border: 2px dashed var(--color-border-default, #ff0073);
     color: #ff0073;
 }
-
-/* Hover state */
 .react-flow__node-default.selectable:hover {
-    background-color: #fff0f5; /* light pink */
+    background-color: #fff0f5;
     border-color: #ff3399;
     box-shadow: 0 4px 8px rgba(255, 0, 115, 0.2);
-    color:#951d59
+    color: #951d59;
 }
-
-/* Selected / focused state */
 .react-flow__node-default.selectable.selected,
 .react-flow__node-default.selectable:focus,
 .react-flow__node-default.selectable:focus-visible {
-    border-color: #bf01af !important; /* darker pink */
+    border-color: #bf01af !important;
     box-shadow: none !important;
-    color:#951d59
+    color: #951d59;
 }
 
-/* -----------------------
-   Output nodes
------------------------- */
 .react-flow__node-output {
-    background-color: var(--color-background-output, #f0fff0); /* light green */
+    background-color: var(--color-background-output, #f0fff0);
     border: 2px dashed var(--color-border-output, #32cd32);
     color: #32cd32;
 }
-
-/* Hover state */
 .react-flow__node-output.selectable:hover {
     background-color: #e6ffe6;
     border-color: #33cc33;
     box-shadow: 0 4px 8px rgba(50, 205, 50, 0.2);
-    color:#228b22
+    color: #228b22;
 }
-
-/* Selected / focused state */
 .react-flow__node-output.selectable.selected,
 .react-flow__node-output.selectable:focus,
 .react-flow__node-output.selectable:focus-visible {
-    border-color: #228b22 !important; /* darker green */
+    border-color: #228b22 !important;
     box-shadow: none !important;
     color: #228b22;
 }
 
+/* Dark canvas keeps the existing node type colors, with dark surfaces and readable text. */
+.mindmap-dark-mode .react-flow__node-input {
+    background-color: #172a3a;
+    border-color: #64b5f6;
+    color: #90caf9;
+}
+.mindmap-dark-mode .react-flow__node-input.selectable:hover,
+.mindmap-dark-mode .react-flow__node-input.selectable.selected,
+.mindmap-dark-mode .react-flow__node-input.selectable:focus,
+.mindmap-dark-mode .react-flow__node-input.selectable:focus-visible {
+    background-color: #203d54;
+    border-color: #90caf9 !important;
+    color: #e3f2fd;
+}
 
-/* Hide default styling if needed */
+.mindmap-dark-mode .react-flow__node-default {
+    background-color: #38212d;
+    border-color: #f06292;
+    color: #f48fb1;
+}
+.mindmap-dark-mode .react-flow__node-default.selectable:hover,
+.mindmap-dark-mode .react-flow__node-default.selectable.selected,
+.mindmap-dark-mode .react-flow__node-default.selectable:focus,
+.mindmap-dark-mode .react-flow__node-default.selectable:focus-visible {
+    background-color: #512b3d;
+    border-color: #f48fb1 !important;
+    color: #fce4ec;
+}
+
+.mindmap-dark-mode .react-flow__node-output {
+    background-color: #1d342a;
+    border-color: #81c784;
+    color: #a5d6a7;
+}
+.mindmap-dark-mode .react-flow__node-output.selectable:hover,
+.mindmap-dark-mode .react-flow__node-output.selectable.selected,
+.mindmap-dark-mode .react-flow__node-output.selectable:focus,
+.mindmap-dark-mode .react-flow__node-output.selectable:focus-visible {
+    background-color: #294a38;
+    border-color: #a5d6a7 !important;
+    color: #e8f5e9;
+}
+
 .custom-handle {
     width: 10px;
     height: 10px;
     background-color: #ff5a5f;
     border-radius: 50%;
+    border: 1px solid #fff;
 }

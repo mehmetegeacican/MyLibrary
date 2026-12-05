@@ -52,7 +52,7 @@ export default function DougnutChart({ chartData }: ChartInterface) {
     }, [chart]);
 
     return (
-        <Box sx={{ position: 'relative', width: '100%', height: { xs: 260, sm: 300, md: 320 }, minWidth: 0 }}>
+        <Box sx={{ position: 'relative', width: '100%', height: { xs: 230, sm: 230, md: 230 }, minWidth: 0 }}>
             <Doughnut data={data} options={!window.location.href.includes('/statistics') ? chartOptions : optionsLabelsDisabled} />
         </Box>
     )

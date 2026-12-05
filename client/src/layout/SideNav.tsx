@@ -1,4 +1,4 @@
-import { Divider, IconButton, List, Toolbar, styled } from '@mui/material';
+import { Divider, IconButton, List, Toolbar, styled, useMediaQuery, useTheme } from '@mui/material';
 import MuiDrawer from '@mui/material/Drawer';
 import { drawerWidth } from '../constants/sizes';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -31,16 +31,29 @@ const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' 
     }),
 );
 
-
 interface DrawerProps {
     open: boolean;
     toggleDrawer: Function;
 }
 
 export default function SideNav({ open, toggleDrawer }: DrawerProps) {
-    const {user,plan} = useAuthContext();
+    const { user, plan } = useAuthContext();
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
     return (
-        <Drawer variant="permanent" open={open} sx={{ height: '100vh' }}>
+        <Drawer
+            variant={isMobile ? 'temporary' : 'permanent'}
+            open={open}
+            onClose={() => toggleDrawer()}
+            sx={{
+                height: '100vh',
+                '& .MuiDrawer-paper': {
+                    position: isMobile ? 'fixed' : 'relative',
+                    width: isMobile ? drawerWidth : undefined,
+                },
+            }}
+        >
             <Toolbar
                 sx={{
                     display: 'flex',
@@ -49,19 +62,18 @@ export default function SideNav({ open, toggleDrawer }: DrawerProps) {
                     px: [1],
                 }}
             >
-                <IconButton onClick={() => toggleDrawer()}>
+                <IconButton onClick={() => toggleDrawer()} aria-label="close navigation">
                     <ChevronLeftIcon />
                 </IconButton>
             </Toolbar>
             <Divider />
             <List component="nav">
-                {user  &&  mainListItems}
+                {user && mainListItems}
                 {!user && mainListItemsSignedOut}
-                <Divider sx={{ my: 0.1}} />
-                {/*secondaryListItems*/}
+                <Divider sx={{ my: 0.1 }} />
                 {user && proListItems}
-                {user &&  <Divider sx={{my:0.1}}/>}
-                {user  &&  secondaryListItems}
+                {user && <Divider sx={{ my: 0.1 }} />}
+                {user && secondaryListItems}
             </List>
         </Drawer>
     )

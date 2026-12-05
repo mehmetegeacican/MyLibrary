@@ -23,7 +23,6 @@ import { useLibraryTheme } from "./hooks/theme/useLibraryTheme";
 import { AnnotationsPage } from "./pages/AnnotationsPage";
 
 
-
 const defaultTheme = createTheme();
 
 const darkTheme = createTheme({
@@ -33,7 +32,8 @@ const darkTheme = createTheme({
 });
 
 function App() {
-  const [open, setOpen] = React.useState(true);
+  // Start with the navigation closed so mobile users see the page immediately.
+  const [open, setOpen] = React.useState(false);
   const toggleDrawer = () => {
     setOpen(!open);
   };
@@ -48,10 +48,6 @@ function App() {
   if (!isInitialized) {
     return <CircularProgress color={libTheme} />;
   }
-
-
-
-
 
   return (
     <ThemeProvider theme={memoizedTheme}>

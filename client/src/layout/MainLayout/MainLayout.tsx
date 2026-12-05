@@ -6,7 +6,7 @@ import { Outlet } from "react-router-dom";
 
 export default function MainLayout({ open, toggleDrawer }: { open: boolean; toggleDrawer: Function }) {
     return (
-        <Box sx={{ display: 'flex', maxWidth: "100vw" }}>
+        <Box sx={{ display: 'flex', width: '100%', minHeight: '100vh', overflowX: 'hidden' }}>
             {<CssBaseline />}
             {<Navbar open={open} toggleDrawer={toggleDrawer} />}
             {<SideNav open={open} toggleDrawer={toggleDrawer} />}
@@ -17,11 +17,13 @@ export default function MainLayout({ open, toggleDrawer }: { open: boolean; togg
                         theme.palette.mode === 'light'
                             ? theme.palette.grey[200]
                             : theme.palette.grey[800],
-                    width: "100vw"
+                    flex: 1,
+                    minWidth: 0,
+                    maxWidth: '100%',
                 }}
             >
                 <Toolbar />
-                <Outlet /> 
+                <Outlet />
             </Box>
         </Box>
     )

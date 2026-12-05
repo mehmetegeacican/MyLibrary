@@ -1,7 +1,7 @@
 import { Badge, IconButton, Toolbar, Typography, styled } from '@mui/material';
 import { drawerWidth } from '../constants/sizes';
 import MuiAppBar, { AppBarProps as MuiAppBarProps } from '@mui/material/AppBar';
-import {Menu, Person} from '@mui/icons-material';
+import { Menu, Person } from '@mui/icons-material';
 import React, { useMemo } from 'react';
 import DropdownMenu from '../components/dropdown/DropdownMenu';
 import { useAuthContext } from '../hooks/contextHooks/useAuthContext';
@@ -35,25 +35,24 @@ const AppBar = styled(MuiAppBar, {
         duration: theme.transitions.duration.leavingScreen,
     }),
     ...(open && {
-        marginLeft: drawerWidth,
-        width: `calc(100% - ${drawerWidth}px)`,
-        transition: theme.transitions.create(['width', 'margin'], {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.enteringScreen,
-        }),
+        [theme.breakpoints.up('sm')]: {
+            marginLeft: drawerWidth,
+            width: `calc(100% - ${drawerWidth}px)`,
+            transition: theme.transitions.create(['width', 'margin'], {
+                easing: theme.transitions.easing.sharp,
+                duration: theme.transitions.duration.enteringScreen,
+            }),
+        },
     }),
 }));
 
-
 export default function Navbar({ open, toggleDrawer }: NavbarProps) {
-    //Hooks
-    const [openMenu,setOpenMenu] = React.useState<boolean>(false);
+    const [openMenu, setOpenMenu] = React.useState<boolean>(false);
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const {themeColor} = useAuthContext();
-
+    const { themeColor } = useAuthContext();
 
     const theme: OverridableStringUnion<"primary" | "secondary" | "error" | "warning" | "success" | "transparent", AppBarPropsColorOverrides> = useMemo(() => {
-        switch(themeColor) {
+        switch (themeColor) {
             case 'primary':
                 return 'primary';
             case 'secondary':
@@ -69,50 +68,36 @@ export default function Navbar({ open, toggleDrawer }: NavbarProps) {
         }
     }, [themeColor]);
 
-    const handleToggle = (event:React.MouseEvent<HTMLElement>) => {
+    const handleToggle = (event: React.MouseEvent<HTMLElement>) => {
         setOpenMenu((prevOpen) => !prevOpen);
         setAnchorEl(event.currentTarget);
-      };
-    
-      const handleClose = (_: Event | React.SyntheticEvent) => {
+    };
+
+    const handleClose = (_: Event | React.SyntheticEvent) => {
         setAnchorEl(null);
         setOpenMenu(false);
-      };
+    };
 
     return (
-        <AppBar position="absolute" open={open} color={theme} >
-            <Toolbar
-                sx={{
-                    pr: '25px', // keep right padding when drawer closed
-                }}
-            >
+        <AppBar position="absolute" open={open} color={theme}>
+            <Toolbar sx={{ pr: { xs: 1, sm: '25px' } }}>
                 <IconButton
                     edge="start"
                     color="inherit"
                     aria-label="open drawer"
                     onClick={() => toggleDrawer()}
-                    sx={{
-
-                        ...(open && { display: 'none' }),
-                    }}
+                    sx={{ ...(open && { display: 'none' }) }}
                 >
-                    <Menu/>
+                    <Menu />
                 </IconButton>
-                <Typography
-                    component="h1"
-                    variant="h6"
-                    color="inherit"
-                    noWrap
-                    sx={{ flexGrow: 1 }}
-                    
-                >
+                <Typography component="h1" variant="h6" color="inherit" noWrap sx={{ flexGrow: 1, minWidth: 0 }}>
                     My library
                 </Typography>
-                <IconButton color="inherit" onClick={handleToggle}>
+                <IconButton color="inherit" onClick={handleToggle} aria-label="open account menu">
                     <Badge>
                         <Person />
                     </Badge>
-                    <DropdownMenu open={openMenu} anchor={anchorEl || null}  handleClose={handleClose}/>
+                    <DropdownMenu open={openMenu} anchor={anchorEl || null} handleClose={handleClose} />
                 </IconButton>
             </Toolbar>
         </AppBar>

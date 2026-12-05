@@ -14,7 +14,7 @@ import { useMindMap } from '../../hooks/mindMapHooks';
 import { fetchMindMapByID, updateExistingMindMap } from '../../apis/mindMapApis';
 import { useAuthContext } from '../../hooks/contextHooks';
 import { useUtils } from '../../hooks/utils/useUtils';
-import { MESSAGE_TYPES } from '../../enums/enums';
+import { LIGHT_THEMES, MESSAGE_TYPES } from '../../enums/enums';
 import { useDebounce } from '../../hooks/asyncHooks/useDebounce';
 import CustomEdge from './components/CustomEdge';
 
@@ -28,10 +28,10 @@ const edgeTypes = {
     custom: CustomEdge,
 };
 
-
 export default function MindMapWhiteBoardPage() {
     const { id } = useParams();
-    const { user } = useAuthContext();
+    const { user, theme } = useAuthContext();
+    const isDarkMode = theme === LIGHT_THEMES.DARK;
     const [title, setTitle] = useState<string>("");
     const { renderMessage, contextHolder } = useUtils();
 
@@ -101,12 +101,14 @@ export default function MindMapWhiteBoardPage() {
 
     return (
         <ReactFlowProvider>
-            <div className='dndflow'>
+            <div className={`dndflow ${isDarkMode ? 'mindmap-dark-mode' : 'mindmap-light-mode'}`}>
                 <Paper
+                    className="mindmap-board"
                     sx={{
                         display: 'flex',
                         width: '100vw',
                         height: '99.8vh',
+                        bgcolor: isDarkMode ? '#303030' : 'background.paper',
                     }}>
                     <MindMapSideBar
                         settings={settings}
@@ -128,6 +130,7 @@ export default function MindMapWhiteBoardPage() {
                         onSelectionChange={onSelectionChange}
                         nodeTypes={nodeTypes}
                         edgeTypes={edgeTypes}
+                        colorMode={isDarkMode ? 'dark' : 'light'}
                         defaultEdgeOptions={{
                             type: 'custom',
                             data: defaultEdgeConfig,
@@ -146,9 +149,7 @@ export default function MindMapWhiteBoardPage() {
                     {<MindMapDetailBar selectedMindMapNode={selectedNode} updateNodeData={updateNodeData} />}
                     {contextHolder}
                 </Paper>
-
             </div>
         </ReactFlowProvider>
-
     )
 }

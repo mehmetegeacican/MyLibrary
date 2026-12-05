@@ -1,11 +1,11 @@
-import { Divider, IconButton, List, Toolbar, styled } from '@mui/material';
+import { Divider, IconButton, List, Toolbar, styled, useMediaQuery, useTheme } from '@mui/material';
 import MuiDrawer from '@mui/material/Drawer';
 import { drawerWidth } from '../constants/sizes';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { mainListItems, mainListItemsSignedOut, proListItems, secondaryListItems } from './NavItems';
 import { useAuthContext } from '../hooks/contextHooks';
 
-const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
+const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'collapsed' })(
     ({ theme, open }) => ({
         '& .MuiDrawer-paper': {
             position: 'relative',
@@ -31,37 +31,48 @@ const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' 
     }),
 );
 
-
 interface DrawerProps {
     open: boolean;
     toggleDrawer: Function;
 }
 
 export default function SideNav({ open, toggleDrawer }: DrawerProps) {
-    const {user,plan} = useAuthContext();
+    const { user } = useAuthContext();
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
     return (
-        <Drawer variant="permanent" open={open} sx={{ height: '100vh' }}>
-            <Toolbar
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'flex-end',
-                    px: [1],
-                }}
-            >
-                <IconButton onClick={() => toggleDrawer()}>
+        <Drawer
+            variant={isMobile ? 'temporary' : 'permanent'}
+            anchor={isMobile ? 'bottom' : 'left'}
+            open={open}
+            onClose={() => toggleDrawer()}
+            ModalProps={{ keepMounted: true }}
+            sx={{
+                height: '100vh',
+                '& .MuiDrawer-paper': {
+                    position: isMobile ? 'fixed' : 'relative',
+                    width: isMobile ? '100%' : undefined,
+                    height: isMobile ? 'auto' : '100dvh',
+                    maxHeight: isMobile ? '75dvh' : undefined,
+                    overflowY: 'auto',
+                    borderRadius: isMobile ? '16px 16px 0 0' : undefined,
+                },
+            }}
+        >
+            <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', px: 1 }}>
+                <IconButton onClick={() => toggleDrawer()} aria-label="close navigation">
                     <ChevronLeftIcon />
                 </IconButton>
             </Toolbar>
             <Divider />
             <List component="nav">
-                {user  &&  mainListItems}
+                {user && mainListItems}
                 {!user && mainListItemsSignedOut}
-                <Divider sx={{ my: 0.1}} />
-                {/*secondaryListItems*/}
+                <Divider sx={{ my: 0.1 }} />
                 {user && proListItems}
-                {user &&  <Divider sx={{my:0.1}}/>}
-                {user  &&  secondaryListItems}
+                {user && <Divider sx={{ my: 0.1 }} />}
+                {user && secondaryListItems}
             </List>
         </Drawer>
     )

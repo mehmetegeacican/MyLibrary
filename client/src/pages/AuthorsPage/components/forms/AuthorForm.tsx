@@ -44,10 +44,8 @@ export default function AuthorForm({ format, data, handleClose }: FormInterface)
         >
             <Container>
                 <Stack spacing={2} alignContent={'center'}>
-                    <Stack direction={'row'} spacing={2} alignItems={'center'}>
-                        <StringValueField label='Please Enter the Author name' data={formName} setter={setFormName} />
-                        <StringValueField label='Please Enter the Author Info' data={formInfo} setter={setFormInfo} />
-                    </Stack>
+                    <StringValueField label='Please Enter the Author name' data={formName} setter={setFormName} />
+                    <StringValueField label='Please Enter the Author Info' data={formInfo} setter={setFormInfo} />
                     <Divider />
                     <Stack direction={'row'} spacing={2} alignContent={'center'}>
 

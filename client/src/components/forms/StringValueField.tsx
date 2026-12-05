@@ -2,7 +2,6 @@ import { TextField } from '@mui/material'
 import React from 'react'
 import { useLibraryTheme } from '../../hooks/theme/useLibraryTheme';
 
-
 interface TextFieldInterface {
     label: string;
     data: string;
@@ -11,20 +10,23 @@ interface TextFieldInterface {
 }
 
 export default function StringValueField({ label, data, setter, password }: TextFieldInterface) {
-    const {libTheme} = useLibraryTheme();
-    //Handlers
+    const { libTheme } = useLibraryTheme();
+
     const handleInput = (event: React.ChangeEvent<HTMLInputElement>) => {
         setter(event.target.value);
     }
+
     return (
-        <TextField id={"StringField" + label} label={label}
-            value={data} variant="outlined"
+        <TextField
+            id={"StringField" + label}
+            label={label}
+            value={data}
+            variant="outlined"
             color={libTheme}
             fullWidth
-            type = {password ? 'password': 'text'}
-            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                handleInput(event);
-            }} />
-            
+            type={password ? 'password' : 'text'}
+            onChange={handleInput}
+            sx={{ minWidth: 0, width: '100%' }}
+        />
     )
 }

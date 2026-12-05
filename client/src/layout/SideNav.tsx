@@ -37,7 +37,7 @@ interface DrawerProps {
 }
 
 export default function SideNav({ open, toggleDrawer }: DrawerProps) {
-    const { user, plan } = useAuthContext();
+    const { user } = useAuthContext();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -46,28 +46,24 @@ export default function SideNav({ open, toggleDrawer }: DrawerProps) {
             variant={isMobile ? 'temporary' : 'permanent'}
             open={open}
             onClose={() => toggleDrawer()}
+            ModalProps={{ keepMounted: true }}
             sx={{
                 height: '100vh',
                 '& .MuiDrawer-paper': {
                     position: isMobile ? 'fixed' : 'relative',
                     width: isMobile ? drawerWidth : undefined,
+                    height: '100dvh',
+                    overflowY: 'auto',
                 },
             }}
         >
-            <Toolbar
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'flex-end',
-                    px: [1],
-                }}
-            >
+            <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', px: 1 }}>
                 <IconButton onClick={() => toggleDrawer()} aria-label="close navigation">
                     <ChevronLeftIcon />
                 </IconButton>
             </Toolbar>
             <Divider />
-            <List component="nav">
+            <List component="nav" sx={{ width: '100%' }}>
                 {user && mainListItems}
                 {!user && mainListItemsSignedOut}
                 <Divider sx={{ my: 0.1 }} />

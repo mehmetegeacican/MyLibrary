@@ -44,3 +44,23 @@ a:hover {
 button {
   font-family: inherit;
 }
+
+@media (max-width: 600px) {
+  /* Keep side-by-side form fields usable without changing desktop layouts. */
+  .MuiContainer-root > .MuiStack-root > .MuiStack-root {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .MuiContainer-root > .MuiStack-root > .MuiStack-root > .MuiFormControl-root,
+  .MuiContainer-root > .MuiStack-root > .MuiStack-root > .MuiTextField-root,
+  .MuiContainer-root > .MuiStack-root > .MuiStack-root > .MuiAutocomplete-root {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .MuiDialog-paper {
+    margin: 12px;
+    width: calc(100% - 24px);
+  }
+}

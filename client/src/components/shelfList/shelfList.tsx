@@ -1,5 +1,5 @@
-
-import { Button, Container, Stack, Grid, TablePagination, Avatar, Typography, darken, Dialog, DialogTitle, DialogContent, IconButton, Box, Rating, TableFooter, TableRow, Table } from '@mui/material';
+import React from 'react';
+import { Button, Container, Stack, Grid, TablePagination, Avatar, Typography, darken, Dialog, DialogTitle, DialogContent, IconButton, Box, Rating, TableFooter, TableRow, Table } from '@mui/material'
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useLibraryTheme } from '../../hooks/theme/useLibraryTheme';
 import { useAuthContext, useLibraryDataContext } from '../../hooks/contextHooks';
@@ -9,43 +9,35 @@ import { fetchAllBooks } from '../../apis/bookApi';
 import { Image } from 'antd';
 import ExportIcon from '@mui/icons-material/GetApp';
 import ImportIcon from '@mui/icons-material/FileUpload';
-import { InfoOutlined, Book , Edit, FilterList, FavoriteBorder, Favorite, Delete, PostAdd} from '@mui/icons-material'
+import { InfoOutlined, Book, Edit, FilterList, FavoriteBorder, Favorite, Delete, PostAdd } from '@mui/icons-material'
 import { CREATE_UPDATE_FORM_FORMAT, SUBSCRIPTION_METHOD } from '../../enums/enums';
 import { BookForm } from '../../pages/BooksPage/components';
 
 const checkWhichRowsToShow = (page: number, rowsPerPage: number, index: number) => {
-    let multiplied: number = page * rowsPerPage;
-    let check1: boolean = index >= page * rowsPerPage;
-
-    let check2: boolean = index < multiplied + rowsPerPage;
-
-    return check1 && check2;
+    const multiplied = page * rowsPerPage;
+    return index >= multiplied && index < multiplied + rowsPerPage;
 }
 
-
-const CreateBookModel = ({ open, handleClose }: { open: boolean, handleClose: () => void }) => {
-    return (
-        <Dialog
-            open={open}
-            onClose={handleClose}
-            aria-labelledby="alert-dialog-title"
-            aria-describedby="alert-dialog-description"
-            fullWidth
-            maxWidth='md'
-        >
-            <DialogTitle id="alert-dialog-title">
-                <Stack direction='row' justifyContent={'space-between'}>
-                    <Typography color={'info'} variant="h6"> Create </Typography>
-                    <Button onClick={handleClose}>Cancel</Button>
-                </Stack>
-            </DialogTitle>
-            <DialogContent>
-                <BookForm format={CREATE_UPDATE_FORM_FORMAT.CREATE} />
-            </DialogContent>
-        </Dialog>
-
-    )
-}
+const CreateBookModel = ({ open, handleClose }: { open: boolean, handleClose: () => void }) => (
+    <Dialog
+        open={open}
+        onClose={handleClose}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+        fullWidth
+        maxWidth="md"
+    >
+        <DialogTitle id="alert-dialog-title">
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Typography color="info" variant="h6">Create</Typography>
+                <Button onClick={handleClose}>Cancel</Button>
+            </Stack>
+        </DialogTitle>
+        <DialogContent>
+            <BookForm format={CREATE_UPDATE_FORM_FORMAT.CREATE} />
+        </DialogContent>
+    </Dialog>
+)
 
 export default function Shelflist() {
     const { libTheme } = useLibraryTheme();
@@ -62,17 +54,11 @@ export default function Shelflist() {
     const [openDelete, setOpenDelete] = useState<boolean>(false);
     const [selectedBook, setSelectedBook] = useState<IBook | null>(null);
 
-    //Handlers
-    const handleChangePage = (
-        _: React.MouseEvent<HTMLButtonElement> | null,
-        newPage: number,
-    ) => {
+    const handleChangePage = (_: React.MouseEvent<HTMLButtonElement> | null, newPage: number) => {
         setPage(newPage);
     };
 
-    const handleChangeRowsPerPage = (
-        event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) => {
+    const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setRowsPerPage(parseInt(event.target.value, 10));
         setPage(0);
     };
@@ -90,198 +76,124 @@ export default function Shelflist() {
 
     const avatarColor = useMemo(() => {
         switch (libTheme) {
-            case 'primary':
-                return '#2196f3';
-            case 'secondary':
-                return '#9c27b0';
-            case 'success':
-                return '#4caf50';
-            case 'error':
-                return '#c62828';
-            case 'warning':
-                return '#ff6f00';
-            default:
-                return 'blueviolet'
+            case 'primary': return '#2196f3';
+            case 'secondary': return '#9c27b0';
+            case 'success': return '#4caf50';
+            case 'error': return '#c62828';
+            case 'warning': return '#ff6f00';
+            default: return 'blueviolet'
         }
     }, [libTheme]);
 
-
     const filteredBooks = useMemo(() => {
         setPage(0);
-        if (!filterChips.length) return books; // If no filters, return all books
+        if (!filterChips.length) return books;
 
-        return books.filter((book) => {
-            return filterChips.every((chip) => {
-                const [filterType, filterValue] = chip.split('-');
+        return books.filter((book) => filterChips.every((chip) => {
+            const [filterType, filterValue] = chip.split('-');
+            switch (filterType) {
+                case 'Name': return book.name.includes(filterValue);
+                case 'Author': return book.authors.includes(filterValue);
+                case 'Categories': return book.category.includes(filterValue);
+                case 'Language': return book.language?.includes(filterValue);
+                case 'Status': return book.status === filterValue;
+                default: return true;
+            }
+        }));
+    }, [books, filterChips, bookTrigger]);
 
-                switch (filterType) {
-                    case 'Name':
-                        return book.name.includes(filterValue);
-                    case 'Author':
-                        return book.authors.includes(filterValue);
-                    case 'Categories':
-                        return book.category.includes(filterValue);
-                    case 'Language':
-                        return book.language?.includes(filterValue);
-                    case 'Status':
-                        return book.status === filterValue;
-                    // Add more cases for other filters if needed
-                    default:
-                        return true; // If filter type doesn't match, include the book
-                }
-            });
-        });
-    }, [books, filterChips, bookTrigger]); // Include books and filterChips in dependencies
-
-
-    const getImagePath = (imagePath:string | undefined) => {
-        if(imagePath?.startsWith('http')) {
-            return imagePath;
-        } else {
-            return `http://localhost:4008/images/books/${imagePath}`;
-        }
+    const getImagePath = (imagePath: string | undefined) => {
+        if (imagePath?.startsWith('http')) return imagePath;
+        return `http://localhost:4008/images/books/${imagePath}`;
     }
 
     return (
-        <Container>
-            <Stack gap={5}>
-                <div style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    justifyContent: 'space-evenly',
-                    gap: 1
-                }}>
-                    {/*<TextField
-                        placeholder='Search Books by Title, Author'
-                        InputProps={{
-                            startAdornment: (
-                                <SearchRounded sx={{ mr: 1.5, color: 'text.disabled' }} /> // Render the search icon as a start adornment
-                            ),
-                        }}
-                        sx={{
-                            width: '70%'
-                        }}
-                        color={libTheme}
-                        onChange={(e) => setQuery(e.target.value)}
-                    />*/}
-                    <Button color={'info'} variant='text' onClick={() => setOpenFilter(true)}><FilterList /></Button>
-                    <Button color={'success'} variant='text' onClick={() => setOpenExport(true)}><ExportIcon /></Button>
-                    <Button color={'secondary'} variant='text' onClick={() => setOpenImport(true)}><ImportIcon /></Button>
-                    <Button color={libTheme} variant='text' onClick={() => setOpenAdd(true)}><PostAdd /></Button>
-                    {/*<Button color={'error'} variant='text' onClick={() => console.log("aaa")}><DeleteIcon /></Button>*/}
-                </div>
-                <div>
-                    <Grid container spacing={2} style={{
-                        height: 353,
-                        overflowY: 'auto',
-                        scrollbarWidth: 'none'
-                    }}>
-                        {filteredBooks.map((book: IBook, index: number) => {
-                            if (checkWhichRowsToShow(page, rowsPerPage, index)) {
-                                if (book.imagePath) {
-                                    return (
-                                        <Grid item xs={6} md={3} lg={2} key={book.id}>
-                                            <Image
-                                                src={getImagePath(book.imagePath)}
-                                                width={150}
-                                                height={238}
-                                            />
+        <Container maxWidth="xl" sx={{ px: { xs: 1, sm: 2 } }}>
+            <Stack gap={{ xs: 2, sm: 3 }}>
+                <Stack
+                    direction="row"
+                    justifyContent="space-evenly"
+                    spacing={{ xs: 0.5, sm: 1 }}
+                    sx={{ flexWrap: 'wrap', width: '100%' }}
+                >
+                    <Button color="info" variant="text" aria-label="Filter books" onClick={() => setOpenFilter(true)}><FilterList /></Button>
+                    <Button color="success" variant="text" aria-label="Export books" onClick={() => setOpenExport(true)}><ExportIcon /></Button>
+                    <Button color="secondary" variant="text" aria-label="Import books" onClick={() => setOpenImport(true)}><ImportIcon /></Button>
+                    <Button color={libTheme} variant="text" aria-label="Add book" onClick={() => setOpenAdd(true)}><PostAdd /></Button>
+                </Stack>
+                <Grid
+                    container
+                    spacing={{ xs: 1, sm: 2 }}
+                    sx={{
+                        maxHeight: { xs: 'none', sm: 353 },
+                        overflowY: { xs: 'visible', sm: 'auto' },
+                        scrollbarWidth: 'none',
+                    }}
+                >
+                    {filteredBooks.map((book: IBook, index: number) => {
+                        if (!checkWhichRowsToShow(page, rowsPerPage, index)) return null;
 
-                                            <Rating
-                                                name="liked"
-                                                value={parseInt(book.liked ?? "0")}
-                                                readOnly
-                                                size="small"
-                                                icon={<Favorite fontSize="inherit" />}
-                                                emptyIcon={<FavoriteBorder fontSize="inherit" />}
-                                                sx={{
-                                                    color: 'red',
-                                                    display: 'flex',
-                                                    justifyContent: 'center',
-                                                    mt: 2,
-                                                    mb: 0.7,
-                                                    ml:3.5
-                                                }}
-                                            />
-                                            {plan === SUBSCRIPTION_METHOD.PRO && <Rating
-                                                name="influence"
-                                                value={parseInt(book.influence ?? "0")}
-                                                readOnly
-                                                size="small"
-                                                sx={{
-                                                    color: 'skyblue',
-                                                    display: 'flex',
-                                                    justifyContent: 'center',
-                                                    mt: 1,
-                                                    mb: 0.7,
-                                                    ml: 3.5
-                                                }}
-                                            />}
-                                            <Box sx={{ display: 'flex', justifyContent: 'space-evenly', alignItems: 'center', marginTop: 0.1, marginRight: 1.8 }}>
-                                                <IconButton aria-label="delete" color='info'>
-                                                    <InfoOutlined />
-                                                </IconButton>
-                                                <IconButton aria-label="edit" color='primary' sx={{
-                                                    height: 40,
-                                                    width: 40
-                                                }} onClick={() => {
-                                                    setSelectedBook(book);
-                                                    setOpenUpdate(true);
-
-                                                }}>
-                                                    <Edit />
-                                                </IconButton>
-                                                <IconButton aria-label="delete" color='error' onClick={() => {
-                                                    setSelectedBook(book);
-                                                    setOpenDelete(true);
-
-                                                }}>
-                                                    <Delete />
-                                                </IconButton>
-                                            </Box>
-
-                                        </Grid>
-                                    )
-
-                                }
-                                else {
-                                    return (
-                                        <Grid item xs={6} md={4} lg={2}>
-                                            <Avatar onClick={() => {
-                                                setSelectedBook(book);
-                                                setOpenUpdate(true);
-
-                                            }}
-                                                sx={{
-                                                    width: 150,
-                                                    height: 238,
-                                                    display: 'flex',
-                                                    flexDirection: 'row',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    backgroundColor: avatarColor,
-                                                    '&:hover': {
-                                                        backgroundColor: darken(avatarColor, 0.2), // Use darken function from @mui/system
-                                                    }
-                                                }}
-                                                variant="rounded"
-                                                src={book.imagePath ? `http://localhost:4008/images/books/${book.imagePath}` : ''}
-                                            >
-                                                {/* Only show the icon if there's no image */}
-                                                {!book.imagePath && <Book sx={{ height: 90, width: 90 }} />}
-                                            </Avatar>
-                                            <Stack gap={3} justifyContent={'center'}>
-                                                <Typography color={libTheme}>{book.name}</Typography>
-                                            </Stack>
-                                        </Grid>
-                                    )
-                                }
-
-                            }
-                        })}
-                    </Grid>
-                </div>
-                <Table>
+                        return (
+                            <Grid item xs={6} sm={4} md={3} lg={2} key={book.id}>
+                                {book.imagePath ? (
+                                    <Image
+                                        src={getImagePath(book.imagePath)}
+                                        width="100%"
+                                        height={238}
+                                        style={{ objectFit: 'cover', maxWidth: 180 }}
+                                    />
+                                ) : (
+                                    <Avatar
+                                        onClick={() => { setSelectedBook(book); setOpenUpdate(true); }}
+                                        sx={{
+                                            width: '100%',
+                                            maxWidth: 180,
+                                            height: 238,
+                                            mx: 'auto',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            backgroundColor: avatarColor,
+                                            '&:hover': { backgroundColor: darken(avatarColor, 0.2) },
+                                        }}
+                                        variant="rounded"
+                                    >
+                                        <Book sx={{ height: 90, width: 90 }} />
+                                    </Avatar>
+                                )}
+                                {!book.imagePath && (
+                                    <Typography color={libTheme} sx={{ mt: 1, overflowWrap: 'anywhere', textAlign: 'center' }}>
+                                        {book.name}
+                                    </Typography>
+                                )}
+                                {book.imagePath && <>
+                                    <Rating
+                                        name="liked"
+                                        value={parseInt(book.liked ?? "0")}
+                                        readOnly
+                                        size="small"
+                                        icon={<Favorite fontSize="inherit" />}
+                                        emptyIcon={<FavoriteBorder fontSize="inherit" />}
+                                        sx={{ color: 'red', display: 'flex', justifyContent: 'center', mt: 1, mb: 0.5 }}
+                                    />
+                                    {plan === SUBSCRIPTION_METHOD.PRO && <Rating
+                                        name="influence"
+                                        value={parseInt(book.influence ?? "0")}
+                                        readOnly
+                                        size="small"
+                                        sx={{ color: 'skyblue', display: 'flex', justifyContent: 'center', mb: 0.5 }}
+                                    />}
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-evenly', alignItems: 'center' }}>
+                                        <IconButton aria-label="view book information" color="info"><InfoOutlined /></IconButton>
+                                        <IconButton aria-label="edit book" color="primary" onClick={() => { setSelectedBook(book); setOpenUpdate(true); }}><Edit /></IconButton>
+                                        <IconButton aria-label="delete book" color="error" onClick={() => { setSelectedBook(book); setOpenDelete(true); }}><Delete /></IconButton>
+                                    </Box>
+                                </>}
+                            </Grid>
+                        );
+                    })}
+                </Grid>
+                <Table sx={{ width: '100%', overflowX: 'auto' }}>
                     <TableFooter>
                         <TableRow>
                             <TablePagination
@@ -292,7 +204,13 @@ export default function Shelflist() {
                                 page={page}
                                 onPageChange={handleChangePage}
                                 onRowsPerPageChange={handleChangeRowsPerPage}
-                                sx={{ justifyContent: 'center' }}
+                                sx={{
+                                    '& .MuiTablePagination-toolbar': {
+                                        flexWrap: { xs: 'wrap', sm: 'nowrap' },
+                                        justifyContent: { xs: 'center', sm: 'flex-end' },
+                                        px: { xs: 0, sm: 2 },
+                                    },
+                                }}
                             />
                         </TableRow>
                     </TableFooter>
@@ -307,4 +225,3 @@ export default function Shelflist() {
         </Container>
     )
 }
-

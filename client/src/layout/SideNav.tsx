@@ -45,16 +45,18 @@ export default function SideNav({ open, toggleDrawer }: DrawerProps) {
         <Drawer
             variant={isMobile ? 'temporary' : 'permanent'}
             anchor="left"
-            open={open}
+            open={isMobile ? open : true}
             onClose={() => toggleDrawer()}
             ModalProps={{ keepMounted: true }}
             sx={{
                 height: '100vh',
+                zIndex: (muiTheme) => isMobile ? muiTheme.zIndex.drawer + 2 : muiTheme.zIndex.drawer,
                 '& .MuiDrawer-paper': {
                     position: isMobile ? 'fixed' : 'relative',
                     width: isMobile ? `min(85vw, ${drawerWidth}px)` : undefined,
                     height: '100dvh',
                     overflowY: 'auto',
+                    zIndex: isMobile ? 'inherit' : undefined,
                 },
             }}
         >

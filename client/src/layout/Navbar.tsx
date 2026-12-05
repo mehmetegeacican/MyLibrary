@@ -1,4 +1,4 @@
-import { Badge, IconButton, Toolbar, Typography, styled } from '@mui/material';
+import { Badge, IconButton, Toolbar, Typography, styled, useMediaQuery, useTheme } from '@mui/material';
 import { drawerWidth } from '../constants/sizes';
 import MuiAppBar, { AppBarProps as MuiAppBarProps } from '@mui/material/AppBar';
 import { Menu, Person } from '@mui/icons-material';
@@ -7,7 +7,6 @@ import DropdownMenu from '../components/dropdown/DropdownMenu';
 import { useAuthContext } from '../hooks/contextHooks/useAuthContext';
 import { AppBarPropsColorOverrides } from '@mui/material/AppBar';
 import { OverridableStringUnion } from '@mui/types';
-
 
 declare module '@mui/material/AppBar' {
     interface AppBarPropsColorOverrides {
@@ -44,27 +43,27 @@ const AppBar = styled(MuiAppBar, {
             }),
         },
     }),
+    [theme.breakpoints.down('sm')]: {
+        zIndex: theme.zIndex.drawer - 1,
+        width: '100%',
+        marginLeft: 0,
+    },
 }));
 
 export default function Navbar({ open, toggleDrawer }: NavbarProps) {
     const [openMenu, setOpenMenu] = React.useState<boolean>(false);
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const { themeColor } = useAuthContext();
+    const isMobile = useMediaQuery(useTheme().breakpoints.down('sm'));
 
     const theme: OverridableStringUnion<"primary" | "secondary" | "error" | "warning" | "success" | "transparent", AppBarPropsColorOverrides> = useMemo(() => {
         switch (themeColor) {
-            case 'primary':
-                return 'primary';
-            case 'secondary':
-                return 'secondary';
-            case 'error':
-                return 'error';
-            case 'warning':
-                return 'warning';
-            case 'success':
-                return 'success';
-            default:
-                return 'secondary';
+            case 'primary': return 'primary';
+            case 'secondary': return 'secondary';
+            case 'error': return 'error';
+            case 'warning': return 'warning';
+            case 'success': return 'success';
+            default: return 'secondary';
         }
     }, [themeColor]);
 
@@ -84,9 +83,9 @@ export default function Navbar({ open, toggleDrawer }: NavbarProps) {
                 <IconButton
                     edge="start"
                     color="inherit"
-                    aria-label="open drawer"
+                    aria-label={open && isMobile ? 'close drawer' : 'open drawer'}
                     onClick={() => toggleDrawer()}
-                    sx={{ ...(open && { display: 'none' }) }}
+                    sx={{ ...(open && !isMobile && { display: 'none' }) }}
                 >
                     <Menu />
                 </IconButton>
@@ -94,9 +93,7 @@ export default function Navbar({ open, toggleDrawer }: NavbarProps) {
                     My library
                 </Typography>
                 <IconButton color="inherit" onClick={handleToggle} aria-label="open account menu">
-                    <Badge>
-                        <Person />
-                    </Badge>
+                    <Badge><Person /></Badge>
                     <DropdownMenu open={openMenu} anchor={anchorEl || null} handleClose={handleClose} />
                 </IconButton>
             </Toolbar>

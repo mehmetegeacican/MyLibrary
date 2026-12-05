@@ -5,7 +5,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { mainListItems, mainListItemsSignedOut, proListItems, secondaryListItems } from './NavItems';
 import { useAuthContext } from '../hooks/contextHooks';
 
-const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' })(
+const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'collapsed' })(
     ({ theme, open }) => ({
         '& .MuiDrawer-paper': {
             position: 'relative',

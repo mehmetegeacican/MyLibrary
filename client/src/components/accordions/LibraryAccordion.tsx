@@ -1,9 +1,6 @@
 import { Accordion, AccordionDetails, AccordionSummary, Typography } from '@mui/material';
-import {
-    ExpandMore
-} from '@mui/icons-material';
+import { ExpandMore } from '@mui/icons-material';
 import { AccordionData } from '../../interfaces/AccordionInterfaces';
-
 
 interface AccordionInterface {
     expanded: string | false;
@@ -12,32 +9,44 @@ interface AccordionInterface {
 }
 
 export default function LibraryAccordion({ expanded, handleChange, accordions }: AccordionInterface) {
-
-    const getAccordionDatas = (accordions: AccordionData[]) => {
-
-        return accordions && accordions.map((accordion: AccordionData, index: number) => {
-            return (
-                <Accordion key={index} expanded={expanded === accordion.title} onChange={handleChange(accordion.title)}>
-                    <AccordionSummary
-                        expandIcon={<ExpandMore />}
-                        aria-controls="panel1bh-content"
-                        id="panel1bh-header"
+    const getAccordionDatas = (items: AccordionData[]) => {
+        return items && items.map((accordion: AccordionData, index: number) => (
+            <Accordion
+                key={index}
+                expanded={expanded === accordion.title}
+                onChange={handleChange(accordion.title)}
+                sx={{ width: '100%', minWidth: 0 }}
+            >
+                <AccordionSummary
+                    expandIcon={<ExpandMore />}
+                    aria-controls={`panel-${index}-content`}
+                    id={`panel-${index}-header`}
+                    sx={{
+                        '& .MuiAccordionSummary-content': {
+                            flexDirection: { xs: 'column', sm: 'row' },
+                            gap: { xs: 0.5, sm: 2 },
+                            alignItems: { xs: 'flex-start', sm: 'center' },
+                            minWidth: 0,
+                        },
+                    }}
+                >
+                    <Typography
+                        sx={{ width: { xs: '100%', sm: '33%' }, flexShrink: 0 }}
+                        component="span"
+                        variant="body2"
                     >
-                        <Typography sx={{ width: '33%', flexShrink: 0 }} component={'span'} variant={'body2'} >
-                            {accordion.title}
-                        </Typography>
-                        <Typography sx={{ color: 'text.secondary' }} component={'span'} variant={'body2'} >{accordion.info}</Typography>
-                    </AccordionSummary>
-                    <AccordionDetails>
-                        {accordion.data}
-                    </AccordionDetails>
-                </Accordion>
-            );
-        })
+                        {accordion.title}
+                    </Typography>
+                    <Typography sx={{ color: 'text.secondary', minWidth: 0, overflowWrap: 'anywhere' }} component="span" variant="body2">
+                        {accordion.info}
+                    </Typography>
+                </AccordionSummary>
+                <AccordionDetails sx={{ minWidth: 0, overflowX: 'hidden', px: { xs: 1, sm: 2 } }}>
+                    {accordion.data}
+                </AccordionDetails>
+            </Accordion>
+        ));
     }
 
-    return (
-        <>{getAccordionDatas(accordions)}</>
-    );
-
+    return <>{getAccordionDatas(accordions)}</>;
 }

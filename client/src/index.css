@@ -46,18 +46,51 @@ button {
 }
 
 @media (max-width: 600px) {
-  /* On small screens, stack form controls with enough room for floating labels. */
+  /* Stack inputs and add breathing room for their floating labels on narrow screens. */
   .MuiDialogContent-root .MuiStack-root:has(> .MuiTextField-root),
   .MuiAccordionDetails-root .MuiStack-root:has(> .MuiTextField-root) {
     flex-direction: column !important;
     align-items: stretch !important;
+    row-gap: 8px;
   }
 
   .MuiDialogContent-root .MuiStack-root > .MuiTextField-root,
   .MuiAccordionDetails-root .MuiStack-root > .MuiTextField-root {
     width: 100%;
     min-width: 0;
-    margin-bottom: 8px;
+    margin-top: 8px !important;
+  }
+
+  /* Keep the language picker and ratings from stretching the book form off-screen. */
+  .MuiAccordionDetails-root .MuiContainer-root {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .MuiAccordionDetails-root .MuiContainer-root > .MuiStack-root {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .MuiAccordionDetails-root .MuiStack-root:has(> .MuiAutocomplete-root) {
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 12px;
+  }
+
+  .MuiAccordionDetails-root .MuiStack-root > .MuiAutocomplete-root {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .MuiAccordionDetails-root .MuiStack-root:has(> .MuiChip-root) {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
   }
 
   .MuiDialog-paper {

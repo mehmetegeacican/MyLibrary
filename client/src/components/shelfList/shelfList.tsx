@@ -134,13 +134,13 @@ export default function Shelflist() {
                         if (!checkWhichRowsToShow(page, rowsPerPage, index)) return null;
 
                         return (
-                            <Grid item xs={6} sm={4} md={3} lg={2} key={book.id}>
+                            <Grid item xs={12} sm={4} md={3} lg={2} key={book.id}>
                                 {book.imagePath ? (
                                     <Image
                                         src={getImagePath(book.imagePath)}
                                         width="100%"
                                         height={238}
-                                        style={{ objectFit: 'cover', maxWidth: 180 }}
+                                        style={{ objectFit: 'cover', maxWidth: 180,display:'flex', justifySelf:"center" }}
                                     />
                                 ) : (
                                     <Avatar
@@ -171,17 +171,17 @@ export default function Shelflist() {
                                         name="liked"
                                         value={parseInt(book.liked ?? "0")}
                                         readOnly
-                                        size="small"
+                                        size="medium"
                                         icon={<Favorite fontSize="inherit" />}
                                         emptyIcon={<FavoriteBorder fontSize="inherit" />}
-                                        sx={{ color: 'red', display: 'flex', justifyContent: 'center', mt: 1, mb: 0.5 }}
+                                        sx={{ color: 'red', display: 'flex', justifySelf: 'center', mt: 1, mb: 0.5 }}
                                     />
                                     {plan === SUBSCRIPTION_METHOD.PRO && <Rating
                                         name="influence"
                                         value={parseInt(book.influence ?? "0")}
                                         readOnly
-                                        size="small"
-                                        sx={{ color: 'skyblue', display: 'flex', justifyContent: 'center', mb: 0.5 }}
+                                        size="medium"
+                                        sx={{ color: 'skyblue', display: 'flex', justifySelf: 'center', mb: 0.5 }}
                                     />}
                                     <Box sx={{ display: 'flex', justifyContent: 'space-evenly', alignItems: 'center' }}>
                                         <IconButton aria-label="view book information" color="info"><InfoOutlined /></IconButton>

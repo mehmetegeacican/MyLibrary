@@ -18,6 +18,13 @@ const languageList: langInterface[] = [
     { code: "TR", label: "Turkish" },
     { code: "GB", label: "English" },
 ]
+const STATUS_OPTIONS = [
+    { label: "Read", color: "error" },
+    { label: "Reading", color: "warning" },
+    { label: "Will Read", color: "success" },
+    { label: "Will Continue", color: "secondary" },
+    { label: "Not Planned", color: "default" },
+] as const;
 
 /**
  * Create & Update Forms for Book
@@ -33,7 +40,7 @@ export default function BookForm({ format, data, handleClose }: FormInterface) {
     const [selectedStatus, setSelectedStatus] = React.useState<string>("Reading");
     const [language, setLanguage] = React.useState<langInterface | null>(languageList[1]);
     const [liked, setLiked] = React.useState<number>(0);
-    const [influence,setInfluence] = React.useState<number>(0);
+    const [influence, setInfluence] = React.useState<number>(0);
     //The useCreateAndUpdateForm hook variables
     const [formMessage, setFormMessage] = React.useState<string>("");
     const [formError, setFormError] = React.useState<boolean>(false);
@@ -48,7 +55,7 @@ export default function BookForm({ format, data, handleClose }: FormInterface) {
 
     const submit = async () => {
         if (format === CREATE_UPDATE_FORM_FORMAT.UPDATE && data) {
-            await updateBook(data.id.toString(), bookName, desc, getStringCategories(selectedCategories), selectedStatus, getStringAuthors(selectedAuthors), imagePath, language?.code,liked,influence);
+            await updateBook(data.id.toString(), bookName, desc, getStringCategories(selectedCategories), selectedStatus, getStringAuthors(selectedAuthors), imagePath, language?.code, liked, influence);
             if (uploadedPicture) {
                 let formData = new FormData();
                 formData.append('location', 'books');
@@ -59,7 +66,7 @@ export default function BookForm({ format, data, handleClose }: FormInterface) {
             dispatch({ type: 'TRIGGER_BOOKS', payload: !bookTrigger })
         }
         else {
-            await createBook(bookName, desc, getStringCategories(selectedCategories), selectedStatus, getStringAuthors(selectedAuthors), imagePath, language?.code,liked,influence);
+            await createBook(bookName, desc, getStringCategories(selectedCategories), selectedStatus, getStringAuthors(selectedAuthors), imagePath, language?.code, liked, influence);
             if (uploadedPicture) {
                 let formData = new FormData();
                 formData.append('location', 'books');
@@ -99,10 +106,10 @@ export default function BookForm({ format, data, handleClose }: FormInterface) {
             else {
                 setSelectedAuthors(getIAuthors([], authors));
             }
-            if(data.liked){
+            if (data.liked) {
                 setLiked(parseInt(data.liked));
             }
-            if(data.influence){
+            if (data.influence) {
                 setInfluence(parseInt(data.influence));
             }
         }
@@ -113,12 +120,10 @@ export default function BookForm({ format, data, handleClose }: FormInterface) {
         >
             <Container>
                 <Stack spacing={2} alignContent={'center'} sx={{
-                    mt:1.5
+                    mt: 1.5
                 }}>
-                    <Stack direction={'row'} spacing={2} alignItems={'center'}>
-                        <StringValueField label='Please Enter the Book name' data={bookName} setter={setBookName} />
-                        <StringValueField label='Please Enter the Book Description' data={desc} setter={setDesc} />
-                    </Stack>
+                    <StringValueField label='Please Enter the Book name' data={bookName} setter={setBookName} />
+                    <StringValueField label='Please Enter the Book Description' data={desc} setter={setDesc} />
                     <MultipleSelectionAutocomplete
                         label="Select Author(s)"
                         placeholder='Author(s)'
@@ -189,12 +194,22 @@ export default function BookForm({ format, data, handleClose }: FormInterface) {
                     </Stack>
 
                     <Divider />
-                    <Stack direction={'row'} spacing={2} alignContent={'center'}>
-                        <Chip clickable onClick={() => setSelectedStatus("Read")} label="Read" color="error" variant={selectedStatus === "Read" ? "filled" : "outlined"} />
-                        <Chip clickable onClick={() => setSelectedStatus("Reading")} label="Reading" color="warning" variant={selectedStatus === "Reading" ? "filled" : "outlined"} />
-                        <Chip clickable onClick={() => setSelectedStatus("Will Read")} label="Will Read" color="success" variant={selectedStatus === "Will Read" ? "filled" : "outlined"} />
-                        <Chip clickable onClick={() => setSelectedStatus("Will Continue")} label="Will Continue" color="secondary" variant={selectedStatus === "Will Continue" ? "filled" : "outlined"} />
-                        <Chip clickable onClick={() => setSelectedStatus("Not Planned")} label="Not Planned" color="default" variant={selectedStatus === "Not Planned" ? "filled" : "outlined"} />
+                    <Stack
+                        direction="row"
+                        flexWrap="wrap"
+                        alignItems="center"
+                        useFlexGap
+                    >
+                        {STATUS_OPTIONS.map(({ label, color }) => (
+                            <Chip
+                                key={label}
+                                clickable
+                                label={label}
+                                color={color}
+                                onClick={() => setSelectedStatus(label)}
+                                variant={selectedStatus === label ? "filled" : "outlined"}
+                            />
+                        ))}
                     </Stack>
                     <Divider />
                     <UploadButton

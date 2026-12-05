@@ -2,7 +2,6 @@ import { Box, Button, styled, useMediaQuery, useTheme } from '@mui/material'
 import { useLibraryTheme } from '../../hooks/theme/useLibraryTheme';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 
-
 type UploadButtonInterface = {
     title: string;
     imagePath?: string;
@@ -11,11 +10,8 @@ type UploadButtonInterface = {
     setImageFile?: Function;
 }
 
-
 export default function UploadButton({ title, imagePath, imageFile, setImageFile, setImagePath }: UploadButtonInterface) {
     const { libTheme } = useLibraryTheme();
-    const theme = useTheme();
-    const isSmallScreen = useMediaQuery(theme.breakpoints.down('lg')); // Adjust as needed (e.g., 'md', 'xs')
 
     const VisuallyHiddenInput = styled('input')({
         clip: 'rect(0 0 0 0)',
@@ -28,6 +24,7 @@ export default function UploadButton({ title, imagePath, imageFile, setImageFile
         whiteSpace: 'nowrap',
         width: 1,
     });
+
     return (
         <Button
             component="label"
@@ -36,49 +33,33 @@ export default function UploadButton({ title, imagePath, imageFile, setImageFile
             tabIndex={-1}
             startIcon={<CloudUploadIcon sx={{ height: 25, width: 25, transition: '0.2s ease' }} />}
             sx={{
-                width: '35%',
-                '& .MuiButton-label': {
-                    display: isSmallScreen ? 'none' : 'inline', // Hide label on small screens
-                }
+                width: { xs: '100%', sm: 'fit-content' },
+                maxWidth: '100%',
+                minHeight: 40,
+                alignSelf: { xs: 'stretch', sm: 'flex-start' },
+                '& .MuiButton-startIcon': { mr: 1 },
             }}
         >
-            {/* Smooth text transition */}
             <Box
+                component="span"
                 sx={{
-                    transform: (imagePath) ? 'translatex(0)' : 'translateX(10px)', // Slide in/out effect
-                    transition: 'opacity 0.3s ease, transform 0.3s ease',
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
                 }}
             >
-                {!isSmallScreen && (imagePath
-                    ? (imagePath.length > 20 ? `${imagePath.substring(0, 17)}...` : imagePath)
-                    : title)}
+                {imagePath ? (imagePath.length > 28 ? `${imagePath.substring(0, 25)}...` : imagePath) : title}
             </Box>
             <VisuallyHiddenInput
                 type="file"
                 multiple={false}
                 onChange={(event) => {
-
                     const files = event.target.files;
-
                     if (files && files.length > 0) {
-                        // Create an array to store the file name and last modified date
-                        const fileDetails = Array.from(files).map((file) => ({
-                            name: file.name,
-                            lastModified: file.lastModified.toString()
-                        }));
-
-                        // Log the file details (name and last modified)
-                        console.log(fileDetails);
-
-                        // If you want to store the image path or file details
-                        if (setImagePath) {
-                            setImagePath(fileDetails[0].name); // Pass the file details instead of just the path
-                        }
-                        if (setImageFile) {
-                            setImageFile(files[0]);
-                        }
+                        if (setImagePath) setImagePath(files[0].name);
+                        if (setImageFile) setImageFile(files[0]);
                     }
-
                 }}
             />
         </Button>

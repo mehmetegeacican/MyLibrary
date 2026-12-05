@@ -93,14 +93,14 @@ export default function ProfileForm() {
   return (
     <Stack
       direction={{ xs: 'column', sm: 'row' }}
-      spacing={{ xs: 3, sm: 7 }}
+      spacing={{ xs: 2.5, sm: 4 }}
       alignItems="center"
       justifyContent="space-between"
       sx={{ width: '100%', minWidth: 0 }}
     >
       <Avatar sx={{
-        height: { xs: 140, sm: 200 },
-        width: { xs: 140, sm: 200 },
+        height: { xs: 120, sm: 180, md: 200 },
+        width: { xs: 120, sm: 180, md: 200 },
         flexShrink: 0,
         backgroundColor: avatarColor,
         transition: '0.3s ease'
@@ -108,9 +108,9 @@ export default function ProfileForm() {
         {!imagePath && <Person sx={{ height: 90, width: 90 }} />}
         {imagePath && <Image src={`http://localhost:4008/images/profilepics/${imagePath}`} height={200} width={200} style={{ maxWidth: '100%', objectFit: 'cover' }} />}
       </Avatar>
-      <Stack spacing={3} sx={{ width: { xs: '100%', sm: '83%' }, minWidth: 0 }}>
+      <Stack spacing={{ xs: 2.5, sm: 3 }} sx={{ width: { xs: '100%', sm: '83%' }, minWidth: 0 }}>
         <FormControl variant="standard" fullWidth>
-          <InputLabel htmlFor="standard-adornment-password" color={libTheme}>Username</InputLabel>
+          <InputLabel htmlFor="standard-adornment-username" color={libTheme}>Username</InputLabel>
           <Input id="standard-adornment-username" color={libTheme} value={username} onChange={handleUsernameChange} />
         </FormControl>
         <FormControl variant="standard" fullWidth>
@@ -124,7 +124,13 @@ export default function ProfileForm() {
             onChange={() => console.log("password change is unavailable")}
             endAdornment={
               <InputAdornment position="end">
-                <Button color={libTheme} startIcon={<LockResetIcon />} onClick={() => setPasswordModalOpen(true)}>
+                <Button
+                  color={libTheme}
+                  size="small"
+                  startIcon={<LockResetIcon />}
+                  onClick={() => setPasswordModalOpen(true)}
+                  sx={{ whiteSpace: 'nowrap', px: { xs: 0.5, sm: 1 } }}
+                >
                   Change Password
                 </Button>
               </InputAdornment>

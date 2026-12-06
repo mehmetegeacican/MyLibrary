@@ -3,6 +3,8 @@ package com.authorservice.authorservice.controller;
 
 import com.authorservice.authorservice.dto.AuthorDto;
 import com.authorservice.authorservice.dto.converter.AuthorDtoConverter;
+import com.authorservice.authorservice.exception.BadRequestException;
+import com.authorservice.authorservice.exception.ResourceNotFoundException;
 import com.authorservice.authorservice.model.Author;
 import com.authorservice.authorservice.request.AuthorRequest;
 import com.authorservice.authorservice.request.converter.AuthorRequestConverter;
@@ -57,15 +59,9 @@ public class AuthorController {
         if (token == null || isValidToken(token)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        Optional<Author> authorOptional = authorService.getAuthorById(id);
-        if (authorOptional.isPresent()) {
-            Author author = authorOptional.get();
-            return ResponseEntity.status(HttpStatus.OK).body(authorDtoConverter.convertToDto(author));
-        } else {
-            Map<String, String> responseBody = new HashMap<>();
-            responseBody.put("message", "Author not found");
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseBody);
-        }
+        Author author = authorService.getAuthorById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Author with id " + id + " not found"));
+        return ResponseEntity.status(HttpStatus.OK).body(authorDtoConverter.convertToDto(author));
     }
 
 
@@ -122,9 +118,8 @@ public class AuthorController {
         }
         Author entity = authorRequestConverter.convertToEntity(editedAuthor);
         Map<String, String> responseBody = new HashMap<>();
-        if(editedAuthor.getName().isEmpty()){
-            responseBody.put("message", "Name can not be empty");
-            return ResponseEntity.badRequest().body(responseBody);
+        if (editedAuthor.getName() == null || editedAuthor.getName().isBlank()) {
+            throw new BadRequestException("Name can not be empty");
         }
         authorService.updateAuthor(id,entity);
         responseBody.put("message", "Author Updated Successfully");

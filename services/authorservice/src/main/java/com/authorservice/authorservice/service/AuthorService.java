@@ -1,6 +1,8 @@
 package com.authorservice.authorservice.service;
 
 
+import com.authorservice.authorservice.exception.DuplicateResourceException;
+import com.authorservice.authorservice.exception.ResourceNotFoundException;
 import com.authorservice.authorservice.model.Author;
 import com.authorservice.authorservice.repository.AuthorRepository;
 import org.springframework.stereotype.Service;
@@ -49,7 +51,7 @@ public class AuthorService {
             authorRepository.deleteById(id);
         }
         else {
-            throw new IllegalStateException("The ID does not exist");
+            throw new ResourceNotFoundException("Author with id " + id + " does not exist");
         }
     }
 
@@ -61,7 +63,7 @@ public class AuthorService {
     public Author createAuthor(Author author){
         boolean nameExists = authorRepository.existsByNameIgnoreCaseAndUserId(author.getName(), author.getUserId());
         if(nameExists){
-            return null;
+            throw new DuplicateResourceException("You can not add an already existing author");
         }
         return this.authorRepository.save(author);
     }
@@ -94,7 +96,7 @@ public class AuthorService {
         if (authorExists) {
             Author author = authorRepository.getReferenceById(id);
             if(areAuthorsWithSameNameExist(id,editedAuthor)){
-                throw new IllegalStateException("There is already another user with the entered name!");
+                throw new DuplicateResourceException("There is already another author with the entered name!");
             }
             if (author.getName() != null && !Objects.equals(author.getName(), editedAuthor.getName())) {
                 author.setName(editedAuthor.getName());
@@ -104,7 +106,7 @@ public class AuthorService {
             }
         }
         else{
-            throw new IllegalStateException("Author does not exist!");
+            throw new ResourceNotFoundException("Author with id " + id + " does not exist");
         }
     }
 }

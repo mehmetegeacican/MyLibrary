@@ -1,5 +1,7 @@
 package com.authorservice.authorservice.service;
 
+import com.authorservice.authorservice.exception.DuplicateResourceException;
+import com.authorservice.authorservice.exception.ResourceNotFoundException;
 import com.authorservice.authorservice.model.Author;
 import com.authorservice.authorservice.repository.AuthorRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -73,7 +75,7 @@ class AuthorServiceTest {
         //When
         Mockito.when(authorRepository.existsById(1L)).thenReturn(false);
         //Then
-        assertThrows(IllegalStateException.class, () -> authorService.deleteAuthor(1L));
+        assertThrows(ResourceNotFoundException.class, () -> authorService.deleteAuthor(1L));
         //Verify
         Mockito.verify(authorRepository,Mockito.times(1)).existsById(1L);
         Mockito.verify(authorRepository,Mockito.times(0)).deleteById(1L);
@@ -100,11 +102,10 @@ class AuthorServiceTest {
         //When
         Mockito.when(authorRepository.existsByNameIgnoreCaseAndUserId("A",1L)).thenReturn(true);
         //Then
-        authorService.createAuthor(createdAuthor);
+        assertThrows(DuplicateResourceException.class, () -> authorService.createAuthor(createdAuthor));
         //Verify
         Mockito.verify(authorRepository,Mockito.times(1)).existsByNameIgnoreCaseAndUserId("A",1L);
         Mockito.verify(authorRepository,Mockito.times(0)).save(createdAuthor);
-
     }
     @Test
     void updateAuthor() {
@@ -130,9 +131,8 @@ class AuthorServiceTest {
         //When
         Mockito.when(authorRepository.existsById(1L)).thenReturn(false);
         //Then
-        assertThrows(IllegalStateException.class, () -> authorService.updateAuthor(1L,updatedAuthor));
+        assertThrows(ResourceNotFoundException.class, () -> authorService.updateAuthor(1L,updatedAuthor));
         //Verify
         Mockito.verify(authorRepository,Mockito.times(1)).existsById(1L);
-
     }
 }

@@ -2,6 +2,8 @@ package com.authorservice.authorservice.controller;
 
 import com.authorservice.authorservice.dto.AuthorDto;
 import com.authorservice.authorservice.dto.converter.AuthorDtoConverter;
+import com.authorservice.authorservice.exception.BadRequestException;
+import com.authorservice.authorservice.exception.ResourceNotFoundException;
 import com.authorservice.authorservice.model.Author;
 import com.authorservice.authorservice.request.AuthorRequest;
 import com.authorservice.authorservice.request.converter.AuthorRequestConverter;
@@ -158,22 +160,16 @@ class AuthorControllerTest {
         //Given
         AuthorRequest request = AuthorRequest.builder().name("").info("i1").build();
         Author createdAuthor = new Author(1L,"","i1",1l);
-        AuthorDto createdAuthorDto = new AuthorDto(1L,"","i1",1l);
         //When
         Mockito.when(authorRequestConverter.convertToEntity(request)).thenReturn(createdAuthor);
-        Mockito.when(authorDtoConverter.convertToDto(createdAuthor)).thenReturn(createdAuthorDto);
-        Mockito.doNothing().when(authorService).updateAuthor(1L,createdAuthor);
-        ResponseEntity<Map<String,String>> response = authorController.putAuthor("aaa",1L,request);
-        assertEquals(HttpStatus.BAD_REQUEST,response.getStatusCode());
-        Map<String, String> responseBody = response.getBody();
         //Then
-        assertNotNull(responseBody);
-        assertEquals("Name can not be empty", responseBody.get("message"));
+        BadRequestException ex = assertThrows(BadRequestException.class,
+                () -> authorController.putAuthor("aaa",1L,request));
+        assertEquals("Name can not be empty", ex.getMessage());
         //Verify
         Mockito.verify(authorRequestConverter,Mockito.times(1)).convertToEntity(request);
         Mockito.verify(authorService,Mockito.times(0)).updateAuthor(1L,createdAuthor);
         Mockito.verify(authorDtoConverter,Mockito.times(0)).convertToDto(createdAuthor);
-
     }
 
     @Test
@@ -194,17 +190,14 @@ class AuthorControllerTest {
     }
 
     @Test
-    void getSpecificAuthorNotFound() throws  Exception {
+    void getSpecificAuthorNotFound() throws Exception {
         //Given
-        Map<String, String> responseBody = new HashMap<>();
         Author a1 = new Author(1L,"A1","I1",1l);
-        responseBody.put("message", "Author not found");
         //When
         Mockito.when(authorService.getAuthorById(1L)).thenReturn(Optional.empty());
         //Then
-        ResponseEntity<?> response = authorController.getSpecificAuthor("aaa",1L);
-        assertEquals(HttpStatus.BAD_REQUEST,response.getStatusCode());
-        assertEquals(responseBody, response.getBody());
+        assertThrows(ResourceNotFoundException.class,
+                () -> authorController.getSpecificAuthor("aaa",1L));
         //Verify
         Mockito.verify(authorService,Mockito.times(1)).getAuthorById(1L);
         Mockito.verify(authorDtoConverter,Mockito.times(0)).convertToDto(a1);

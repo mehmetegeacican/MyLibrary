@@ -11,14 +11,19 @@ services:
       POSTGRES_DB: ${DB_NAME}
     volumes:
       - postgres-data:/var/lib/postgresql/data
-      
     networks:
       - library-network
   redis:
     image: redis:7.2
     container_name: redis
+    # Redis listens on 6379 inside its container. REDIS_PORT is only the host port.
     ports:
-      - "${REDIS_PORT}:${REDIS_PORT}"
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
       - library-network
   mongodb:
@@ -46,9 +51,7 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
-
     command: npm run dev
-
     networks:
       - library-network
   authorservice:
@@ -61,10 +64,15 @@ services:
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_MVC_CORS_ENABLED: false
+      # Use the Redis service name on the shared Docker network, not localhost.
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      redis:
+        condition: service_healthy
     volumes:
-      - ./authorservice:/app 
+      - ./authorservice:/app
     command: java -jar ./target/authorservice-0.0.1-SNAPSHOT.jar
-
     networks:
       - library-network
   bookservice:
@@ -84,7 +92,6 @@ services:
       - ./bookservice:/app
       - /app/node_modules
     command: npm run dev
-
     networks:
       - library-network
   client:
@@ -96,10 +103,9 @@ services:
       VITE_CATEGORYSERVICE_PORT: ${PORT_CATEGORY}
       VITE_STATSERVICE_PORT: ${PORT_STATS}
       VITE_AUTHORSERVICE_PORT: ${PORT_AUTHORS}
-    volumes: 
+    volumes:
       - client-code:/app/
     command: npm run dev
-
     networks:
       - library-network
   #categoryservice:
@@ -112,7 +118,6 @@ services:
       #- categoryservice-code:/app/
       #- categoryservice-node-modules:/app/node_modules
     #command: npm run dev
-
     #networks:
       #- library-network
   ctservice:
@@ -132,7 +137,6 @@ services:
       - ctservice-code:/app/
       - ctservice-node-modules:/app/node_modules
     command: npm run start:dev
-
     networks:
       - library-network
   excelservice:
@@ -147,7 +151,6 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
     command: npm run dev
-
     networks:
       - library-network
   imageservice:
@@ -181,9 +184,8 @@ services:
       DB_NAME: ${DB_NAME}
     volumes:
       - notesservice-code:/app/
-      - notesservice-node-modules:/app/node_modules
+      - notesservice-node_modules:/app/node_modules
     command: npm run start:dev
-
     networks:
       - library-network
   statservice:
@@ -201,7 +203,6 @@ services:
       - statservice-code:/app/
       - statservice-node-modules:/app/node_modules
     command: npm run dev
-
     networks:
       - library-network
   userservice:
@@ -217,9 +218,8 @@ services:
       DB_NAME: ${DB_NAME}
     volumes:
       - userservice-code:/app/
-      - userservice-node-modules:/app/node_modules
+      - userservice-node_modules:/app/node_modules
     command: npm run start:dev
-
     networks:
       - library-network
   mindmapservice:
@@ -235,9 +235,6 @@ services:
     command: npm run dev
     networks:
       - library-network
-  
-
-
 volumes:
   postgres-data:
   client-code:
@@ -247,22 +244,21 @@ volumes:
   statservice-code:
   statservice-node-modules:
   notesservice-code:
-  notesservice-node-modules:
+  notesservice-node_modules:
   imageservice-images:
   imageservice-code:
-  imageservice-node-modules:
+  imageservice-node_modules:
   categoryservice-code:
-  categoryservice-node-modules:
+  categoryservice-node_modules:
   ctservice-code:
-  ctservice-node-modules:
+  ctservice-node_modules:
   bookservice-code:
   bookservice-node_modules:
   userservice-code:
-  userservice-node-modules:
+  userservice-node_modules:
   mindmapservice-code:
   mindmapservice-node_modules:
   mongo_data:
-  
 networks:
   library-network:
     external:

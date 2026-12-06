@@ -247,11 +247,11 @@ volumes:
   notesservice-node_modules:
   imageservice-images:
   imageservice-code:
-  imageservice-node_modules:
+  imageservice-node-modules:
   categoryservice-code:
   categoryservice-node_modules:
   ctservice-code:
-  ctservice-node_modules:
+  ctservice-node-modules:
   bookservice-code:
   bookservice-node_modules:
   userservice-code:

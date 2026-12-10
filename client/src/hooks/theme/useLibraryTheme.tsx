@@ -11,9 +11,10 @@ export const useLibraryTheme = () => {
     const fetchUserData = async (id: string, token: string) => {
         try {
             const result = await getUserById(id, token);
+            dispatch({ type: 'SET_PLAN' , payload: result?.plan ?? 'default' });
             if (result.theme_color) {
                 dispatch({ type: 'SET_THEME_COLOR', payload: result.theme_color });
-                dispatch({ type: 'SET_PLAN' , payload: result.plan });
+                
             }
         } catch (e) {
             return e;

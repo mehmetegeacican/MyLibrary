@@ -13,7 +13,8 @@ import {
   People,
   Person,
   Map,
-  SpeakerNotes
+  SpeakerNotes,
+  Subscriptions
 } from '@mui/icons-material';
 
 
@@ -109,6 +110,14 @@ export const secondaryListItems = (
           <Person />
         </ListItemIcon>
         <ListItemText primary="Profile" primaryTypographyProps={{ sx: { color: 'text.primary' } }} />
+      </ListItemButton>
+    </Link>
+    <Link to="/subscriptions">
+      <ListItemButton sx={{ color: "black" }}>
+        <ListItemIcon>
+          <Subscriptions />
+        </ListItemIcon>
+        <ListItemText primary="Subscription" primaryTypographyProps={{ sx: { color: 'text.primary' } }} />
       </ListItemButton>
     </Link>
   </React.Fragment>

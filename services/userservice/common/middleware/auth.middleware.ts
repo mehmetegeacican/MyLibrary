@@ -18,6 +18,7 @@ export class AuthMiddleware implements NestMiddleware {
         // Verify and decode the JWT token
         try {
             const decoded = jwt.verify(token, this.configService.get('SECRET'));
+            (req as any).user = decoded;
             next();
         } catch (error) {
             throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);

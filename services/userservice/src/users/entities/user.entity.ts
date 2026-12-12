@@ -1,28 +1,35 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
-@Entity({name:'User'})
+@Entity({ name: 'User' })
 export class User {
     @PrimaryGeneratedColumn()
-    id:number;
+    id: number;
 
     @Column()
-    username:string;
+    username: string;
 
     @Column()
-    password:string;
+    password: string;
 
-    @Column({type:'text',default:'secondary'})
-    theme_color:string;
+    @Column({ type: 'text', default: 'secondary' })
+    theme_color: string;
 
-    @Column({name:'image_path'})
-    imagePath:string;
+    @Column({ name: 'image_path', nullable: true })
+    imagePath: string;
 
-    @Column({name:'plan'})
-    plan:string;
+    @Column({ name: 'plan', default: 'free' })
+    plan: string;
 
     @CreateDateColumn({ name: 'created_at' })
-    createdAt:Date;
+    createdAt: Date;
 
-    @UpdateDateColumn({name:'updated_at'})
-    updatedAt:Date;
+    @UpdateDateColumn({ name: 'updated_at' })
+    updatedAt: Date;
+
+    @Column({ nullable: true, unique: true })
+    stripeCustomerId: string;
+
+    @Column({ nullable: true })
+    subscriptionId: string;
+
 }

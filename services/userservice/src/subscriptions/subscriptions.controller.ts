@@ -41,7 +41,6 @@ export class SubscriptionsController {
         @Req() req: RawBodyRequest<Request>,
         @Headers('stripe-signature') signature: string,
     ) {
-        console.log('STRIPE WEBHOOK RECEIVED');
 
         if (!req.rawBody || !signature) {
             throw new BadRequestException('Missing webhook body or signature');

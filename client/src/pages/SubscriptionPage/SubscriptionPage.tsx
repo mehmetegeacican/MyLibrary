@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Box, Button, Chip, Container, Grid, List, ListItem, ListItemIcon, ListItemText, Paper, Stack, Typography } from '@mui/material';
 import { Check } from '@mui/icons-material';
 import { SUBSCRIPTION_METHOD } from '../../enums/enums';
 import { useAuthContext } from '../../hooks/contextHooks';
 import { useLibraryTheme } from '../../hooks/theme/useLibraryTheme';
+import { createCheckoutSession, createPortalSession } from '../../apis/subscriptionApis';
+import { useLocation } from 'react-router-dom';
 
 // Placeholder price: set your real one before launch.
 const PLANS = [
@@ -24,13 +26,61 @@ const PLANS = [
 ];
 
 export default function SubscriptionPage() {
-    const { plan } = useAuthContext();
+    const { plan, user } = useAuthContext();
     const { libTheme: color } = useLibraryTheme();
     const isPro = plan === SUBSCRIPTION_METHOD.PRO;
     const [showNotice, setShowNotice] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const location = useLocation();
+
 
     // Stripe Checkout will be started here in the next step.
     const handleUpgrade = () => setShowNotice(true);
+
+    const handleUpgradeStripe = async () => {
+        try {
+            setLoading(true);
+            if (!user?.token) {
+                throw new Error('You must be signed in to start checkout.');
+            }
+            const checkoutUrl = await createCheckoutSession(user.token);
+            window.location.href = checkoutUrl;
+        } catch (error) {
+            console.error('Failed to create Stripe checkout session:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleManageSubscription = async () => {
+        try {
+            setLoading(true);
+            if (!user?.token) {
+                throw new Error('You must be signed in to start checkout.');
+            }
+            const portalUrl = await createPortalSession(user.token);
+            window.location.href = portalUrl;
+        } catch (error) {
+            console.error('Failed to open Stripe customer portal:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+
+        if (params.get('checkout') === 'success') {
+            window.history.replaceState(
+                {},
+                document.title,
+                location.pathname
+            );
+            //window.location.reload();
+        }
+    }, [location.search]);
+
 
     return (
         <Container maxWidth="md" sx={{ mt: { xs: 2, sm: 4 }, mb: 4, px: { xs: 1.5, sm: 3 } }}>
@@ -84,8 +134,20 @@ export default function SubscriptionPage() {
                                     ))}
                                 </List>
                                 {isProCard && !isPro && (
-                                    <Button variant="contained" color={color} size="large" fullWidth onClick={handleUpgrade}>
+                                    <Button variant="contained" color={color} size="large" fullWidth onClick={handleUpgradeStripe} disabled={loading}>
                                         Upgrade to Pro
+                                    </Button>
+                                )}
+                                {isProCard && isPro && (
+                                    <Button
+                                        variant="outlined"
+                                        color={color}
+                                        size="large"
+                                        fullWidth
+                                        onClick={handleManageSubscription}
+                                        disabled={loading}
+                                    >
+                                        {loading ? 'Redirecting...' : 'Manage Subscription'}
                                     </Button>
                                 )}
                             </Paper>

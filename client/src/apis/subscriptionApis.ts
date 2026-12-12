@@ -1,7 +1,7 @@
 import axios from "axios";
 
-const PORT = import.meta.env.VITE_SUBSCRIPTIONSERVICE_PORT;
-const ADDRESS = `http://localhost:${PORT}/api/v1/subscriptions`;
+const PORT = import.meta.env.VITE_USERSERVICE_PORT;
+const ADDRESS = `http://localhost:${PORT}/api/v2/subscriptions`;
 
 // The server identifies the user from the token, so no user id or price is sent.
 const requestStripeUrl = async (path: 'checkout' | 'portal', token: string): Promise<string> => {

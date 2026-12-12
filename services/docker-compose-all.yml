@@ -216,6 +216,10 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_PRICE_ID: ${STRIPE_PRICE_ID}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      CLIENT_URL: ${CLIENT_URL}
     volumes:
       - userservice-code:/app/
       - userservice-node_modules:/app/node_modules
@@ -235,6 +239,26 @@ services:
     command: npm run dev
     networks:
       - library-network
+
+  stripe-cli:
+    image: stripe/stripe-cli:latest
+    container_name: stripe-cli
+    command:
+      - listen
+      - --api-key
+      - ${STRIPE_SECRET_KEY}
+      - --events
+      - customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,checkout.session.completed
+      - --forward-to
+      - userservice:${PORT_MAIN}/api/v2/subscriptions/webhook
+    environment:
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+    depends_on:
+      - userservice
+    networks:
+      - library-network
+
+
 volumes:
   postgres-data:
   client-code:

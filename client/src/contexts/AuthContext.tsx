@@ -1,6 +1,6 @@
 import { createContext, useEffect, useReducer } from "react";
 import { AuthAction, AuthContextProviderProps, AuthContextType, AuthState } from "../interfaces/ReducerInterfaces";
-import { LIGHT_THEMES, SUBSCRIPTION_METHOD } from "../enums/enums";
+import { LIGHT_THEMES } from "../enums/enums";
 import { IUser } from "../interfaces/DataInterfaces";
 
 export const AuthDataContext = createContext<AuthContextType | undefined>(undefined);
@@ -19,7 +19,7 @@ const authReducer = (state: AuthState, action: AuthAction) => {
     case 'LOGIN':
       return { ...state, user: action.payload };
     case 'LOG_OUT':
-      return { ...state, user: null };
+      return { ...state, user: null, plan: null };
     case 'SIGN_UP':
       return { ...state, user: action.payload };
     case 'SET_THEME_COLOR':
@@ -41,7 +41,7 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ childr
     user: null,
     themeColor: 'secondary',
     theme:LIGHT_THEMES.LIGHT,
-    plan: SUBSCRIPTION_METHOD.DEFAULT,
+    plan: null,
     isInitialized: false,
   });
 

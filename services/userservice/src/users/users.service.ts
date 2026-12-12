@@ -48,9 +48,9 @@ export class UsersService {
 
   async remove(id: number) {
     const user = await this.findOne(id);
-    if(!user){
+    if (user.length === 0) {
       throw new NotFoundException();
     }
-    return await this.userRepository.remove(user);
+    return await this.userRepository.remove(user[0]);
   }
 }

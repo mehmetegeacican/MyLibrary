@@ -45,7 +45,7 @@ function App() {
     return style
   }, [theme]);
 
-  if (!isInitialized) {
+  if (!isInitialized || (user && plan === null)) {
     return <CircularProgress color={libTheme} />;
   }
 

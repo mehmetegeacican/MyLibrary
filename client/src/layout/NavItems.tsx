@@ -104,14 +104,6 @@ export const secondaryListItems = (
         <ListItemText primary="My Annotations" primaryTypographyProps={{ sx: { color: 'text.primary' } }} />
       </ListItemButton>
     </Link>
-    <Link to="/profile">
-      <ListItemButton sx={{ color: "black" }}>
-        <ListItemIcon>
-          <Person />
-        </ListItemIcon>
-        <ListItemText primary="Profile" primaryTypographyProps={{ sx: { color: 'text.primary' } }} />
-      </ListItemButton>
-    </Link>
     <Link to="/subscriptions">
       <ListItemButton sx={{ color: "black" }}>
         <ListItemIcon>
@@ -120,6 +112,15 @@ export const secondaryListItems = (
         <ListItemText primary="Subscription" primaryTypographyProps={{ sx: { color: 'text.primary' } }} />
       </ListItemButton>
     </Link>
+    <Link to="/profile">
+      <ListItemButton sx={{ color: "black" }}>
+        <ListItemIcon>
+          <Person />
+        </ListItemIcon>
+        <ListItemText primary="Profile" primaryTypographyProps={{ sx: { color: 'text.primary' } }} />
+      </ListItemButton>
+    </Link>
+    
   </React.Fragment>
 );
 

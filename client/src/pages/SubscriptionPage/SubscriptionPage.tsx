@@ -55,11 +55,16 @@ export default function SubscriptionPage() {
     const handleManageSubscription = async () => {
         try {
             setLoading(true);
+            const stripeWindow = window.open('about:blank', '_blank');
             if (!user?.token) {
                 throw new Error('You must be signed in to start checkout.');
             }
             const portalUrl = await createPortalSession(user.token);
-            window.location.href = portalUrl;
+            if (stripeWindow) {
+                stripeWindow.location.href = portalUrl;
+            } else {
+                window.location.href = portalUrl;
+            }
         } catch (error) {
             console.error('Failed to open Stripe customer portal:', error);
         } finally {

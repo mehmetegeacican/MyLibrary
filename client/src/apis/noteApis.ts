@@ -1,7 +1,5 @@
 import axios from "axios";
-
-const PORT = import.meta.env.VITE_NOTESERVICE_PORT;
-const NOTE_ADDRESS = `http://localhost:${PORT}`;
+import { API_GATEWAY_URL } from "./apiBase";
 
 /**
  * Function Required to Fetch All Notes of a User
@@ -13,7 +11,7 @@ export const fetchAllNotes = async (id:number,token:string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.get(NOTE_ADDRESS + `/api/v2/notes/all/${id}`,config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v2/notes/all/${id}`,config);
         if(res.status === 500){
             return [500];
         }
@@ -31,7 +29,7 @@ export const fetchOneNote = async (id:string,token:string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.get(NOTE_ADDRESS + `/api/v2/notes/${id}`,config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v2/notes/${id}`,config);
         if(res.status === 500){
             return [500];
         }
@@ -54,7 +52,7 @@ export const postNewNote = async (reqBody:object,token:string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.post(NOTE_ADDRESS + '/api/v2/notes', reqBody,config);
+        const res = await axios.post(API_GATEWAY_URL + '/api/v2/notes', reqBody,config);
         return res.data;
     }
     catch (e) {
@@ -74,7 +72,7 @@ export const updateExistingNote = async (id:string,reqBody:object,token:string) 
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.patch(NOTE_ADDRESS + `/api/v2/notes/${id}`, reqBody,config);
+        const res = await axios.patch(API_GATEWAY_URL + `/api/v2/notes/${id}`, reqBody,config);
         return res.data;
     }
     catch (e) {
@@ -93,7 +91,7 @@ export const deleteNotes = async (id: string,token:string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.delete(NOTE_ADDRESS + `/api/v2/notes/${id}`,config);
+        const res = await axios.delete(API_GATEWAY_URL + `/api/v2/notes/${id}`,config);
         return res.data;
     }
     catch (e) {

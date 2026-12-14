@@ -1,14 +1,12 @@
 import axios from "axios";
-
-const PORT = import.meta.env.VITE_NOTESERVICE_PORT;
-const NOTE_ADDRESS = `http://localhost:${PORT}`;
+import { API_GATEWAY_URL } from "./apiBase";
 
 export const fetchAllAnnotations = async (id: number, token: string) => {
     try {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.get(NOTE_ADDRESS + `/api/v2/annotations/all/${id}`, config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v2/annotations/all/${id}`, config);
         if (res.status === 500) {
             return [500];
         }
@@ -25,7 +23,7 @@ export const fetchAnnotationById = async (id: string, token: string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.get(NOTE_ADDRESS + `/api/v2/annotations/${id}`, config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v2/annotations/${id}`, config);
         if (res.status === 500) {
             return [500];
         }
@@ -43,7 +41,7 @@ export const postNewAnnotation = async (reqBody: object, token: string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.post(NOTE_ADDRESS + '/api/v2/annotations', reqBody, config);
+        const res = await axios.post(API_GATEWAY_URL + '/api/v2/annotations', reqBody, config);
         return res.data;
     }
     catch (e) {
@@ -57,7 +55,7 @@ export const updateExistingAnnotationById = async (id: string, reqBody: object, 
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.put(NOTE_ADDRESS + `/api/v2/annotations/${id}`, reqBody, config);
+        const res = await axios.put(API_GATEWAY_URL + `/api/v2/annotations/${id}`, reqBody, config);
         return res.data;
     }
     catch (e) {
@@ -71,7 +69,7 @@ export const deleteAnnotationById = async (id: string, token: string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.delete(NOTE_ADDRESS + `/api/v2/annotations/${id}`, config);
+        const res = await axios.delete(API_GATEWAY_URL + `/api/v2/annotations/${id}`, config);
         return res.data;
     }
     catch (e) {

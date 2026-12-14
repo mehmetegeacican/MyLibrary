@@ -1,7 +1,5 @@
 import axios from "axios";
-
-const PORT = import.meta.env.VITE_STATSERVICE_PORT;
-const ADDRESS = `http://localhost:${PORT}`;
+import { API_GATEWAY_URL } from "./apiBase";
 
 /**
  * the API FOR BookCount by Author
@@ -12,7 +10,7 @@ export const fetchAllBookCountsByAuthor = async (userId:number,token:string) => 
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.get(ADDRESS + `/api/v1/stats/all/authors/${userId}`,config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v1/stats/all/authors/${userId}`,config);
         return res.data;
     }
     catch {
@@ -28,7 +26,7 @@ export const fetchAllBookCountsByCategory = async (userId:number,token:string) =
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.get(ADDRESS + `/api/v1/stats/all/categories/${userId}`,config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v1/stats/all/categories/${userId}`,config);
         return res.data;
     }
     catch{
@@ -45,7 +43,7 @@ export const fetchAllBookCountsByStat = async (userId:number,token:string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.get(ADDRESS + `/api/v1/stats/all/statuses/${userId}`,config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v1/stats/all/statuses/${userId}`,config);
         return res.data;
     }
     catch{
@@ -62,7 +60,7 @@ export const fetchAllLikedAvgByAuthor = async (userId:number,token:string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.get(ADDRESS + `/api/v1/stats/all/liked/authors/${userId}`,config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v1/stats/all/liked/authors/${userId}`,config);
         return res.data;
     }
     catch{
@@ -79,7 +77,7 @@ export const fetchAllLikedAvgByCategory = async (userId:number,token:string) => 
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.get(ADDRESS + `/api/v1/stats/all/liked/categories/${userId}`,config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v1/stats/all/liked/categories/${userId}`,config);
         return res.data;
     }
     catch{

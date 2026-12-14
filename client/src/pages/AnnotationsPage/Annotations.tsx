@@ -10,6 +10,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { DeleteModal } from '../../components/modals';
 import AnnotationAddEditModal from '../../components/modals/AnnotationAddEditModal';
 import { QUERY_FILTER_TYPES } from '../../enums/enums';
+import { API_GATEWAY_URL } from '../../apis/apiBase';
 
 export default function AnnotationsPage() {
     const [query, setQuery] = useState("");
@@ -25,9 +26,6 @@ export default function AnnotationsPage() {
     const [activePage, setActivePage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(4);
 
-
-    const PORT = import.meta.env.VITE_IMAGESERVICE_PORT;
-    const IMAGE_ADDRESS = `http://localhost:${PORT}/images`;
 
     const truncateText = (text: string, limit: number) => {
         if (!text) return "...";
@@ -201,7 +199,7 @@ export default function AnnotationsPage() {
                                                         <CardMedia
                                                             component="img"
                                                             sx={{ height: 160, objectFit: 'cover' }}
-                                                            image={annotation?.book?.imagePath ? IMAGE_ADDRESS + "/books/" + annotation?.book?.imagePath : defaultImg}
+                                                            image={annotation?.book?.imagePath ? API_GATEWAY_URL + "/images/books/" + annotation?.book?.imagePath : defaultImg}
                                                             title={annotation?.book?.name}
                                                         />
                                                         <CardContent sx={{ p: 2 }}>

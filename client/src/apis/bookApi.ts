@@ -1,10 +1,5 @@
 import axios from "axios";
-import.meta.env.VITE_BOOKSERVICE_PORT;
-
-const PORT = 4001; //Env var should be used
-
-
-const ADDRESS = `http://localhost:${PORT}`;
+import { API_GATEWAY_URL } from "./apiBase";
 
 /**
  * Fetches the Books from the Db
@@ -15,7 +10,7 @@ export const fetchAllBooks = async (userId: number, token: string) => {
             headers: { 'Authorization': 'Bearer ' + token }
         };
 
-        const res = await axios.get(ADDRESS + `/api/v1/books/all/${userId}`, config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v1/books/all/${userId}`, config);
         return res.data;
     }
     catch {
@@ -51,7 +46,7 @@ export const searchOpenLibraryBooks = async (
     searchBy: "title" | "author",
     token: string
 ): Promise<OpenLibrarySearchResult[]> => {
-    const response = await axios.get(`${ADDRESS}/api/v1/books/open-library/search`, {
+    const response = await axios.get(`${API_GATEWAY_URL}/api/v1/books/open-library/search`, {
         params: { query, searchBy },
         headers: { Authorization: `Bearer ${token}` }
     });
@@ -62,7 +57,7 @@ export const searchOpenLibraryBooks = async (
 
 /** Fetch full work metadata for the selected Open Library search result. */
 export const getOpenLibraryWork = async (key: string, token: string): Promise<OpenLibraryWork> => {
-    const response = await axios.get(`${ADDRESS}/api/v1/books/open-library/work`, {
+    const response = await axios.get(`${API_GATEWAY_URL}/api/v1/books/open-library/work`, {
         params: { key },
         headers: { Authorization: `Bearer ${token}` }
     });
@@ -79,7 +74,7 @@ export const postNewBook = async (requestBody: object, token: string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.post(ADDRESS + '/api/v1/books', requestBody, config);
+        const res = await axios.post(API_GATEWAY_URL + '/api/v1/books', requestBody, config);
         return res.data;
     }
     catch (e) {
@@ -98,7 +93,7 @@ export const deleteABook = async (id: string, token: string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.delete(ADDRESS + `/api/v1/books/${id}`, config);
+        const res = await axios.delete(API_GATEWAY_URL + `/api/v1/books/${id}`, config);
         return res.data;
     }
     catch (e) {
@@ -117,7 +112,7 @@ export const updateABook = async (id: string, requestBody: object, token: string
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.put(ADDRESS + `/api/v1/books/${id}`, requestBody, config);
+        const res = await axios.put(API_GATEWAY_URL + `/api/v1/books/${id}`, requestBody, config);
         return res.data;
     }
     catch (e) {

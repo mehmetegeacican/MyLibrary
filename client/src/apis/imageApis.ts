@@ -1,8 +1,5 @@
 import axios from "axios";
-
-
-const PORT = import.meta.env.VITE_IMAGESERVICE_PORT;
-const IMAGE_ADDRESS = `http://localhost:${PORT}`;
+import { API_GATEWAY_URL } from "./apiBase";
 
 /**
  * The UI Function to Upload Images
@@ -16,7 +13,7 @@ export const postNewImage = async (reqBody:FormData,token:string) => {
             headers: { 'Authorization': 'Bearer ' + token },
             'Content-Type': 'multipart/form-data',
         };
-        const res = await axios.post(IMAGE_ADDRESS + '/api/v2/uploadimg', reqBody,config);
+        const res = await axios.post(API_GATEWAY_URL + '/api/v2/uploadimg', reqBody,config);
         return res.data;
 
     } catch(e) {   

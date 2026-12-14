@@ -1,8 +1,5 @@
-import.meta.env.VITE_AUTHSERVICE_PORT;
 import axios from "axios";
-
-const PORT = import.meta.env.VITE_MINDMAPSERVICE_PORT;
-const MINDMAP_ADDRESS = `http://localhost:${PORT}`;
+import { API_GATEWAY_URL } from "./apiBase";
 
 /**
  * API to fetch all mindmaps
@@ -18,7 +15,7 @@ export const fetchAllMindMaps = async (userId: number, token: string) => {
                 ownerId: userId
             }
         };
-        const res = await axios.get(MINDMAP_ADDRESS + `/api/v3/mindmaps/all`, config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v3/mindmaps/all`, config);
         if (res.status === 200) {
             return res.data;
         }
@@ -39,7 +36,7 @@ export const fetchMindMapByID = async (id: string, token: string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token },
         };
-        const res = await axios.get(MINDMAP_ADDRESS + `/api/v3/mindmaps/${id}`, config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v3/mindmaps/${id}`, config);
         if (res.status === 200) {
             return res.data;
         }
@@ -63,7 +60,7 @@ export const createNewMindMap = async (userId: number, reqBody: object, token: s
                 ownerId: userId
             }
         };
-        const res = await axios.post(MINDMAP_ADDRESS + '/api/v3/mindmaps', reqBody, config);
+        const res = await axios.post(API_GATEWAY_URL + '/api/v3/mindmaps', reqBody, config);
         return res.data;
     } catch (e) {
         return e;
@@ -82,7 +79,7 @@ export const updateExistingMindMap = async (id: string, reqBody: object, token: 
         const config = {
             headers: { 'Authorization': 'Bearer ' + token },
         };
-        const res = await axios.put(MINDMAP_ADDRESS + `/api/v3/mindmaps/${id}`, reqBody, config);
+        const res = await axios.put(API_GATEWAY_URL + `/api/v3/mindmaps/${id}`, reqBody, config);
         if (res.status === 200) {
             return res.data;
         }
@@ -103,7 +100,7 @@ export const deleteMindMapById = async (id: string, token: string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token },
         };
-        const res = await axios.delete(MINDMAP_ADDRESS + `/api/v3/mindmaps/${id}`, config);
+        const res = await axios.delete(API_GATEWAY_URL + `/api/v3/mindmaps/${id}`, config);
         if (res.status === 200) {
             return res.data;
         }

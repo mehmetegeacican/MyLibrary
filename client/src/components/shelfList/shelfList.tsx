@@ -12,6 +12,7 @@ import ImportIcon from '@mui/icons-material/FileUpload';
 import { InfoOutlined, Book, Edit, FilterList, FavoriteBorder, Favorite, Delete, PostAdd } from '@mui/icons-material'
 import { CREATE_UPDATE_FORM_FORMAT, SUBSCRIPTION_METHOD } from '../../enums/enums';
 import { BookForm } from '../../pages/BooksPage/components';
+import { API_GATEWAY_URL } from '../../apis/apiBase';
 
 const checkWhichRowsToShow = (page: number, rowsPerPage: number, index: number) => {
     const multiplied = page * rowsPerPage;
@@ -114,7 +115,7 @@ export default function Shelflist() {
 
     const getImagePath = (imagePath: string | undefined) => {
         if (imagePath?.startsWith('http')) return imagePath;
-        return `http://localhost:4008/images/books/${imagePath}`;
+        return `${API_GATEWAY_URL}/images/books/${imagePath}`;
     }
 
     return (

@@ -56,7 +56,7 @@ export const useAuthForms = () => {
 
     const changeUserPassword = async (oldPassword: string, newPassword: string) => {
         if (user?.id) {
-            const result = await changePasswordByAPI(user.id, {
+            const result = await changePasswordByAPI(user.id, user.token, {
                 oldPassword,
                 newPassword
             });

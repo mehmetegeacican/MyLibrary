@@ -1,10 +1,5 @@
-import.meta.env.VITE_EXCELSERVICE_PORT;
 import axios from "axios";
-
-const PORT = import.meta.env.VITE_EXCELSERVICE_PORT;
-const EXCEL_ADDRESS = `http://localhost:${PORT}`;
-
-
+import { API_GATEWAY_URL } from "./apiBase";
 
 /**
  * API to call the import books
@@ -16,7 +11,7 @@ export const importBooksCSV = async (file: File, userId: number, userToken: stri
   formData.append('csvFile', file, file.name);
   formData.append('user_id', userId.toString());
   try {
-    const res = await axios.post(EXCEL_ADDRESS + '/api/v1/csv/import/books', formData, {
+    const res = await axios.post(API_GATEWAY_URL + '/api/v1/csv/import/books', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
         'Authorization': 'Bearer ' + userToken
@@ -39,7 +34,7 @@ export const importAuthorsCSV = async (file: File, userId: number,userToken:stri
   formData.append('csvFile', file, file.name);
   formData.append('user_id', userId.toString());
   try {
-    const res = await axios.post(EXCEL_ADDRESS + '/api/v1/csv/import/authors', formData, {
+    const res = await axios.post(API_GATEWAY_URL + '/api/v1/csv/import/authors', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
         'Authorization': 'Bearer ' + userToken
@@ -62,7 +57,7 @@ export const importCategoriesCSV = async (file: File, userId: number,userToken:s
   formData.append('csvFile', file, file.name);
   formData.append('user_id', userId.toString());
   try {
-    const res = await axios.post(EXCEL_ADDRESS + '/api/v1/csv/import/categories', formData, {
+    const res = await axios.post(API_GATEWAY_URL + '/api/v1/csv/import/categories', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
         'Authorization': 'Bearer ' + userToken

@@ -13,6 +13,7 @@ import ChangePasswordModal from '../modals/ChangePasswordModal';
 import { useAuthForms } from '../../../../hooks/formHooks';
 import { useUtils } from '../../../../hooks/utils/useUtils';
 import { MESSAGE_TYPES } from '../../../../enums/enums';
+import { API_GATEWAY_URL } from '../../../../apis/apiBase';
 
 export default function ProfileForm() {
   const { user, dispatch } = useAuthContext();
@@ -106,7 +107,7 @@ export default function ProfileForm() {
         transition: '0.3s ease'
       }}>
         {!imagePath && <Person sx={{ height: 90, width: 90 }} />}
-        {imagePath && <Image src={`http://localhost:4008/images/profilepics/${imagePath}`} height={200} width={200} style={{ maxWidth: '100%', objectFit: 'cover' }} />}
+        {imagePath && <Image src={`${API_GATEWAY_URL}/images/profilepics/${imagePath}`} height={200} width={200} style={{ maxWidth: '100%', objectFit: 'cover' }} />}
       </Avatar>
       <Stack spacing={{ xs: 2.5, sm: 3 }} sx={{ width: { xs: '100%', sm: '83%' }, minWidth: 0 }}>
         <FormControl variant="standard" fullWidth>

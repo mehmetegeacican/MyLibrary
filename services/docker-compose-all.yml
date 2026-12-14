@@ -39,6 +39,38 @@ services:
       MONGO_INITDB_DATABASE: ${MONGO_DATABASE}
     networks:
       - library-network
+  # --- API GATEWAY ---
+  apigateway:
+    build: ./apigateway
+    ports:
+      - "${PORT_GATEWAY:-3100}:3000"
+    environment:
+      PORT: 3000
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET}
+      AUTH_SERVICE_URL: http://authservice:${PORT_MAIN}
+      AUTHOR_SERVICE_URL: http://authorservice:${PORT_MAIN_BE}
+      BOOK_SERVICE_URL: http://bookservice:${PORT_MAIN}
+      CATEGORY_SERVICE_URL: http://ctservice:${PORT_MAIN}
+      NOTE_SERVICE_URL: http://notesservice:${PORT_MAIN}
+      USER_SERVICE_URL: http://userservice:${PORT_MAIN}
+      STATS_SERVICE_URL: http://statservice:${PORT_MAIN}
+      MINDMAP_SERVICE_URL: http://mindmapservice:${PORT_MAIN}
+      IMAGE_SERVICE_URL: http://imageservice:${PORT_MAIN}
+      EXCEL_SERVICE_URL: http://excelservice:${PORT_MAIN}
+    depends_on:
+      - authservice
+      - authorservice
+      - bookservice
+      - ctservice
+      - notesservice
+      - userservice
+      - statservice
+      - mindmapservice
+      - imageservice
+      - excelservice
+    networks:
+      - library-network
   # --- MICROSERVICES ---
   authservice:
     build: './authservice'
@@ -103,6 +135,7 @@ services:
       VITE_CATEGORYSERVICE_PORT: ${PORT_CATEGORY}
       VITE_STATSERVICE_PORT: ${PORT_STATS}
       VITE_AUTHORSERVICE_PORT: ${PORT_AUTHORS}
+      VITE_API_GATEWAY_URL: ${API_GATEWAY_URL}
     volumes:
       - client-code:/app/
     command: npm run dev

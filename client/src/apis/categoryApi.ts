@@ -1,7 +1,5 @@
 import axios from "axios";
-
-const PORT = import.meta.env.VITE_CATEGORYSERVICE_PORT;
-const CATEGORY_ADDRESS = `http://localhost:${PORT}`;
+import { API_GATEWAY_URL } from "./apiBase";
 
 /**
  * Fetches All of the Categories 
@@ -12,7 +10,7 @@ export const fetchAllCategories = async (id:number,token:string) => {
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.get(CATEGORY_ADDRESS + `/api/v2/categories/all/${id}`,config);
+        const res = await axios.get(API_GATEWAY_URL + `/api/v2/categories/all/${id}`,config);
         if(res.status === 500){
             return [500];
         }
@@ -34,7 +32,7 @@ export const postNewCategory = async (reqBody:{name:string,info:string, user_id:
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.post(CATEGORY_ADDRESS + '/api/v2/categories', reqBody,config);
+        const res = await axios.post(API_GATEWAY_URL + '/api/v2/categories', reqBody,config);
         if(res){
             return res.data;
         }
@@ -55,7 +53,7 @@ export const updateExistingCategory =async (id:number,reqBody:{name:string,info:
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.patch(CATEGORY_ADDRESS + `/api/v2/categories/${id}`,reqBody,config);
+        const res = await axios.patch(API_GATEWAY_URL + `/api/v2/categories/${id}`,reqBody,config);
         return res.data;
     }
     catch(e){
@@ -73,7 +71,7 @@ export const deleteExistingCategory = async (id:(number |string), token:string) 
         const config = {
             headers: { 'Authorization': 'Bearer ' + token }
         };
-        const res = await axios.delete(CATEGORY_ADDRESS + `/api/v2/categories/${id}`,config);
+        const res = await axios.delete(API_GATEWAY_URL + `/api/v2/categories/${id}`,config);
         return res.data;
     }
     catch(e){

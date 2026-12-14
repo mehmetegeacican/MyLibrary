@@ -1,15 +1,12 @@
-import.meta.env.VITE_AUTHSERVICE_PORT;
 import axios from "axios";
-
-const PORT = import.meta.env.VITE_AUTHSERVICE_PORT;
-const AUTH_ADDRESS = `http://localhost:${PORT}`;
+import { API_GATEWAY_URL } from "./apiBase";
 
 /**
  * API Function to Login As a User
  */
 export const login = async (username: string, password: string) => {
     try {
-        const res = await axios.post(AUTH_ADDRESS + '/api/v1/auth/login', {
+        const res = await axios.post(API_GATEWAY_URL + '/api/v1/auth/login', {
             email: username,
             password: password
         });
@@ -31,7 +28,7 @@ export const login = async (username: string, password: string) => {
  */
 export const signup = async (username: string, password: string) => {
     try {
-        const res = await axios.post(AUTH_ADDRESS + '/api/v1/auth/signup', {
+        const res = await axios.post(API_GATEWAY_URL + '/api/v1/auth/signup', {
             email: username,
             password: password
         });
@@ -47,14 +44,16 @@ interface changePasswordInterface {
     newPassword: string
 }
 
-export const changePasswordByAPI = async (userId: string | number, {
+export const changePasswordByAPI = async (userId: string | number, token: string, {
     oldPassword,
     newPassword
 }: changePasswordInterface) => {
     try {
-        const res = await axios.put(AUTH_ADDRESS + `/api/v1/auth/change-password/${userId}`, {
+        const res = await axios.put(API_GATEWAY_URL + `/api/v1/auth/change-password/${userId}`, {
             oldPassword: oldPassword,
             newPassword: newPassword
+        }, {
+            headers: { Authorization: `Bearer ${token}` }
         });
         return res.data ?? null;
     } catch (e:any) {
